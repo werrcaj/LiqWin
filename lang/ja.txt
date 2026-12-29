@@ -1,0 +1,652 @@
+Today	今日
+Clipboard history	クリップボードの履歴
+Clear	クリア
+Nothing copied yet	まだ何もコピーしていません
+Text and images you copy show up here	コピーしたテキストや画像がここに表示されます
+Remove	削除
+PM	午後
+AM	午前
+Desktop	デスクトップ
+Virtual desktops	仮想デスクトップ
+New desktop	新しいデスクトップ
+Task View	タスク ビュー
+charging	充電中
+ h	 時間
+ min	 分
+remaining	残り
+This file could not be opened	このファイルを開けませんでした
+Drop the changes?	変更を破棄しますか？
+Cancel	キャンセル
+Save and use	保存して使う
+Save as a copy	コピーとして保存
+Could not copy	コピーできませんでした
+Reset	リセット
+Redo	やり直す
+Undo	元に戻す
+Could not save	保存できませんでした
+Play / pause (space)	再生 / 一時停止 (スペース)
+Loop	ループ
+s	秒
+ (the longest)	（最長）
+In the dock	ドック内
+Crop	切り抜き
+W	幅
+H	高
+Automatic	自動
+All	すべて
+Centre	中央
+Turn and mirror	回転と反転
+Left	左
+Right	右
+Horizontal	水平
+Vertical	垂直
+Size	サイズ
+Height in the dock	ドックでの高さ
+Width	幅
+Corner radius	角の丸み
+Playback	再生
+Speed	速度
+Forwards	順方向
+Back and forth	往復
+Colour	色
+Brightness	明るさ
+Contrast	コントラスト
+Saturation	彩度
+Default	既定
+Night	夜
+Ice	氷
+Rose Quartz	ローズクォーツ
+Ocean	海
+Forest	森
+Sunset	夕焼け
+Sun	日
+Mon	月
+Tue	火
+Wed	水
+Thu	木
+Fri	金
+Sat	土
+Sunday	日曜日
+Monday	月曜日
+Tuesday	火曜日
+Wednesday	水曜日
+Thursday	木曜日
+Friday	金曜日
+Saturday	土曜日
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+Search or open	検索または開く
+Charging	充電中
+Battery	バッテリー
+Muted	ミュート中
+click: unmute	クリックで解除
+Volume · scroll	音量 · ホイール
+Volume	音量
+Settings	設定
+Appearance	外観
+Glass	ガラス
+Size and position	サイズと位置
+Behaviour	動作
+Clock	時計
+Widgets	ウィジェット
+Animations	アニメーション
+System	システム
+Pinned apps	ピン留めしたアプリ
+Music player	音楽プレーヤー
+Screen time	スクリーンタイム
+About	バージョン情報
+Glass tint	ガラスの色合い
+Dock size	ドックのサイズ
+Small	小
+Medium	中
+Large	大
+Extra large	特大
+Magnify icons on hover	ポイント時にアイコンを拡大
+Dock position	ドックの位置
+Bottom	下
+Top	上
+Automatically hide the dock	ドックを自動的に隠す
+Show the dock on every monitor	すべてのモニターにドックを表示
+Liquid glass effect	リキッドガラス効果
+Window animations	ウィンドウのアニメーション
+Hide the Windows taskbar	Windows のタスク バーを隠す
+The dock replaces the taskbar. It comes back when the dock closes.	ドックがタスク バーの代わりになります。ドックを閉じると元に戻ります。
+Quit the dock	ドックを終了
+Start the dock	ドックを開始
+Items shown in the dock	ドックに表示する項目
+Start with Windows	Windows と同時に開始
+Version	バージョン
+A floating glass dock for Windows.	Windows 用の浮かぶガラスのドック。
+Contains portions adapted from WinGlass (Ayoub-Yone), MIT License.	WinGlass (Ayoub-Yone) を改変した部分を含みます。MIT ライセンス。
+Memory	メモリ
+Weather	天気
+Search	検索
+Media	メディア
+Calendar	カレンダー
+System monitor	システム モニター
+System tray	システム トレイ
+Pinned tray icons	ピン留めしたトレイ アイコン
+Quick settings	クイック設定
+Keyboard layout	キーボード レイアウト
+Notifications	通知
+Show desktop	デスクトップを表示
+Eject USB	USB を取り出す
+GIF / sticker	GIF / ステッカー
+Power menu	電源メニュー
+Recent files	最近使ったファイル
+Back	戻る
+Next	次へ
+Get started	はじめる
+Welcome to LiqWin	LiqWin へようこそ
+Select your language	言語を選択
+Pick your glass tint	ガラスの色合いを選択
+The dock and its popups use this tint	ドックとポップアップにこの色を使います
+Hide the Windows taskbar?	Windows のタスク バーを隠しますか？
+LiqWin can replace the taskbar. You can change this later in settings.	LiqWin はタスク バーの代わりになります。後で設定から変更できます。
+Yes, hide it	はい、隠す
+No, keep it	いいえ、そのまま
+You're all set!	準備ができました！
+Open settings any time by right-clicking the dock or with the LiqWin Settings shortcut on your desktop.	設定はドックの右クリック、またはデスクトップの LiqWin Settings のショートカットからいつでも開けます。
+Tasks	タスク
+Recent	最近使ったもの
+Frequent	よく使うもの
+Window layouts	ウィンドウの配置
+Arrange your windows, type a name, save. One click brings them back.	ウィンドウを並べ、名前を入力して保存。クリックひとつで元に戻せます。
+windows	個のウィンドウ
+Delete it? Click again	削除しますか？もう一度クリック
+Delete	削除
+Name: Game, Work…	名前: ゲーム、仕事…
+Replace	置き換え
+Save	保存
+Show lyrics	歌詞を表示
+Hide lyrics	歌詞を隠す
+No lyrics found for this song	この曲の歌詞が見つかりません
+Could not reach the lyrics server	歌詞サーバーに接続できません
+Looking for lyrics…	歌詞を検索中…
+Pinned	ピン留め済み
+Unpin from taskbar	タスク バーからピン留めを外す
+Pin to taskbar	タスク バーにピン留めする
+End task	タスクの終了
+Close all windows	すべてのウィンドウを閉じる
+Close window	ウィンドウを閉じる
+USB drive connected	USB ドライブが接続されました
+On battery	バッテリーで動作中
+Battery low	バッテリー残量が少なくなっています
+Back online	オンラインに戻りました
+No internet	インターネットなし
+Detach: move it anywhere	切り離す: 好きな場所に移動できます
+Back to the dock	ドックに戻す
+Done editing	編集を終了
+Edit the dock: drag tiles, − hides one	ドックの編集: タイルをドラッグ、− で非表示
+Eject USB drive	USB ドライブを取り出す
+Screen time today	今日のスクリーンタイム
+Power	電源
+Time is up	時間になりました
+Caps Lock on	Caps Lock オン
+Caps Lock off	Caps Lock オフ
+GIF / video / photo: change it in Settings > Widgets	GIF / 動画 / 写真: 設定 > ウィジェットで変更
+Start	スタート
+Transparency	透明度
+LiqWin settings	LiqWin の設定
+Window layouts…	ウィンドウの配置…
+Task Manager	タスク マネージャー
+Restart the dock	ドックを再起動
+Exit the dock	ドックを終了
+Nothing playing	再生中のものはありません
+Playing media will show up here	再生中のメディアがここに表示されます
+No internet access	インターネット アクセスなし
+Not connected	未接続
+now	今
+min	分
+h	時間
+d	日
+new notifications	件の新しい通知
+new	件の新着
+Windows notification settings	Windows の通知設定
+Clear all	すべてクリア
+Notifications can not be read	通知を読み取れません
+Windows does not allow it	Windows が許可していません
+All caught up	すべて確認済み
+No new notifications	新しい通知はありません
+Open the permission	アクセス許可を開く
+Show less	表示を減らす
+more	件
+Lock	ロック
+Sleep	スリープ
+Sign out	サインアウト
+Restart	再起動
+Shut down	シャットダウン
+click to confirm	クリックして確定
+Minimized	最小化中
+WLAN service is not running	WLAN サービスが実行されていません
+No Wi-Fi adapter	Wi-Fi アダプターがありません
+Could not read the network list	ネットワーク一覧を読み取れませんでした
+No saved profile	保存済みのプロファイルがありません
+Could not connect	接続できませんでした
+Display	ディスプレイ
+Built-in display	内蔵ディスプレイ
+System sounds	システム音
+Mute / unmute	ミュート / 解除
+Internet access	インターネット アクセス
+Sound	サウンド
+Output device	出力デバイス
+No output devices found	出力デバイスが見つかりません
+Master	全体
+Apps	アプリ
+Sound output	サウンド出力
+More sound settings	その他のサウンド設定
+Airplane mode	機内モード
+Mobile hotspot	モバイル ホットスポット
+Night light	夜間モード
+Battery saver	バッテリー節約機能
+Focus	フォーカス
+Accessibility	アクセシビリティ
+Power & battery	電源とバッテリー
+Wi-Fi is off	Wi-Fi はオフです
+More Wi-Fi settings	その他の Wi-Fi 設定
+Location permission is needed to list networks	ネットワークの表示には位置情報の許可が必要です
+Open location settings	位置情報の設定を開く
+Searching for networks…	ネットワークを検索中…
+Connected, no internet	接続済み、インターネットなし
+Connected	接続済み
+Open folder	フォルダーを開く
+No recent files	最近使ったファイルはありません
+m	分
+apps	個のアプリ
+No data yet	データはまだありません
+The apps you use today show up here	今日使ったアプリがここに表示されます
+Enter: copy	Enter: コピー
+App	アプリ
+Open window	ウィンドウを開く
+Press Enter again to confirm	もう一度 Enter を押して確定
+Virtual desktop	仮想デスクトップ
+Open in browser	ブラウザーで開く
+Search the web	Web を検索
+Volume mixer	音量ミキサー
+Focus / Do not disturb	フォーカス / 応答不可
+Power & sleep	電源とスリープ
+Storage	ストレージ
+Multitasking	マルチタスク
+Clipboard	クリップボード
+Bluetooth & devices	Bluetooth とデバイス
+Printers & scanners	プリンターとスキャナー
+Mouse	マウス
+Touchpad	タッチパッド
+Typing	入力
+AutoPlay	自動再生
+Network & internet	ネットワークとインターネット
+Ethernet	イーサネット
+Proxy	プロキシ
+Background	背景
+Colors	色
+Lock screen	ロック画面
+Themes	テーマ
+Taskbar	タスク バー
+Fonts	フォント
+Installed apps	インストールされているアプリ
+Default apps	既定のアプリ
+Startup apps	スタートアップ アプリ
+Your info	ユーザーの情報
+Sign-in options	サインイン オプション
+Other users	他のユーザー
+Date & time	日付と時刻
+Language & region	言語と地域
+Speech	音声認識
+Game mode	ゲーム モード
+Text size	テキストのサイズ
+Color filters	カラー フィルター
+Narrator	ナレーター
+Privacy & security	プライバシーとセキュリティ
+Location	位置情報
+Microphone permissions	マイクのアクセス許可
+Camera permissions	カメラのアクセス許可
+Windows Security	Windows セキュリティ
+Backup	バックアップ
+Recovery	回復
+Activation	ライセンス認証
+Troubleshoot	トラブルシューティング
+For developers	開発者向け
+Search apps and files	アプリとファイルを検索
+Now playing and its controls	再生中の内容と操作
+Processor load	プロセッサの負荷
+Memory in use	使用中のメモリ
+Graphics card load	グラフィックスの負荷
+Battery level and charging	バッテリー残量と充電
+Volume; change it with the wheel	音量。ホイールで変更
+Wi-Fi, Bluetooth, brightness	Wi-Fi、Bluetooth、明るさ
+Switch virtual desktops	仮想デスクトップの切り替え
+Safely remove plugged-in drives	接続中のドライブを安全に取り外す
+How long you used each app today	今日の各アプリの使用時間
+Recently opened files	最近開いたファイル
+Recently copied items	最近コピーした項目
+Lock, sleep, restart, shut down	ロック、スリープ、再起動、シャットダウン
+Hidden notification area icons	隠れた通知領域のアイコン
+Tray icons that always show	常に表示するトレイ アイコン
+Temperature and sky; type your city below first	気温と空模様。先に下で都市を入力してください
+Incoming notifications and how many are unread	届いた通知と未読の数
+Clock, timer and stopwatch	時計、タイマー、ストップウォッチ
+Click the corner to show the desktop	隅をクリックしてデスクトップを表示
+Ready-made looks	用意されたスタイル
+Glass colour	ガラスの色
+Colour from	色の取得元
+The colour picked below	下で選んだ色
+The wallpaper behind the dock	ドックの後ろの壁紙
+Light in Windows' light mode, your colour in dark mode	Windows のライト モードでは明るい色、ダーク モードでは選んだ色
+Light from 07:00 to 19:00, your colour at night	07:00 から 19:00 は明るい色、夜は選んだ色
+My pick	自分で選ぶ
+Wallpaper	壁紙
+Day/night	昼/夜
+Picking one turns the wallpaper colour off	選ぶと壁紙の色はオフになります
+A preset or your own colour	用意された色または自分の色
+Custom	カスタム
+Album art colour while music plays	音楽の再生中はジャケットの色
+Back to the usual colour when it stops	止まると元の色に戻ります
+Accent and text	アクセントと文字
+Accent colour	アクセント カラー
+From the wallpaper, or the cover while music plays	壁紙、または音楽の再生中はジャケットから
+Windows' accent colour	Windows のアクセント カラー
+Your own colour	自分で選んだ色
+Lively	いきいき
+Custom accent	カスタム アクセント
+Click the colour to change it	色をクリックして変更
+Text colour	文字の色
+The dock's text. Auto: whichever is readable on the glass	ドックの文字。自動: ガラスの上で読みやすい方
+Auto	自動
+Light	明るい
+Dark	暗い
+Live glass refracting the desktop; acrylic when off	デスクトップを屈折させるガラス。オフではアクリル
+Tint opacity	色合いの不透明度
+How strongly the tint colours the glass	色合いがガラスを染める強さ
+Blur strength	ぼかしの強さ
+How frosted the glass is; 0 = perfectly clear glass	ガラスの曇り具合。0 = 完全に透明
+0% = solid colour, 50% = normal glass, 100% = fully clear; also on the dock's right-click menu	0% = 単色、50% = 通常のガラス、100% = 完全に透明。ドックの右クリック メニューにもあります
+Gloss	光沢
+Top reflection band and highlights; 300% = ultra glossy	上部の反射とハイライト。300% = 超光沢
+Refraction	屈折
+How far the rim bends the desktop	縁がデスクトップを曲げる強さ
+Rim brightness	縁の明るさ
+Specular highlight on the rim	縁の鏡面ハイライト
+Chromatic aberration	色収差
+Red / blue prism split at the edge	縁での赤 / 青の分離
+Thick glass	厚いガラス
+The dock looks like a thick slab of glass with a wide bevel	ドックが幅広い面取りの厚いガラス板のように見えます
+Calm bright colours	鮮やかな色を抑える
+Keeps text readable over colourful windows	カラフルなウィンドウの上でも文字を読みやすく保ちます
+Glass bulge	ガラスのふくらみ
+The glass swells like a lens under the hovered icon	ポイントしたアイコンの下でガラスがレンズのようにふくらみます
+Size and shape	サイズと形
+Scale of the dock and its popups	ドックとポップアップの拡大率
+Corner style	角のスタイル
+Pill	カプセル
+Rounded	丸い
+Square	四角い
+Shadow	影
+A soft shadow around the dock	ドックの周りの柔らかい影
+Icon size	アイコンのサイズ
+Tile height	タイルの高さ
+Clock, CPU, RAM and volume tiles	時計、CPU、RAM、音量のタイル
+Spacing	間隔
+Gap between items	項目の間のすき間
+Padding	余白
+Between the glass edge and the items	ガラスの縁と項目の間
+Start button width	スタート ボタンの幅
+Shows "Start" when wide	幅が広いと「スタート」と表示
+Position	位置
+Edge gap	端からの距離
+Distance from the screen edge	画面の端からの距離
+Full width	全幅
+Spans the whole screen like a taskbar	タスク バーのように画面全体に広がります
+Horizontal offset	水平方向のずれ
+Left (-) or right (+) of centre	中央から左 (-) または右 (+)
+Icons	アイコン
+Magnification	拡大
+Window indicator	ウィンドウのインジケーター
+How open windows are shown	開いているウィンドウの表示方法
+Dots	点
+Number	数
+None	なし
+Dock	ドック
+Popups	ポップアップ
+When the Start menu and cards open	スタート メニューやカードが開くとき
+Rise	上昇
+Spring	ばね
+Zoom	ズーム
+Fade	フェード
+Off	オフ
+Hovering a tile	タイルのポイント時
+Lift	持ち上げ
+Glow	光る
+Bounce	弾む
+None of the ones below run when off	オフにすると下のアニメーションはすべて動きません
+Duration	長さ
+Opening	開くとき
+Closing	閉じるとき
+Shrink	縮む
+Fall	落ちる
+Minimizing	最小化するとき
+Flies into its dock icon	ドックのアイコンに飛び込みます
+Genie	ジーニー
+Scale	縮小
+Maximizing	最大化するとき
+Smooth	なめらか
+Dragging	ドラッグ中
+Wobbly	ゆらゆら
+Jelly	ゼリー
+Elastic	弾性
+Clicks and wheel	クリックとホイール
+Click on the active app	アクティブなアプリのクリック
+Minimize	最小化
+Nothing	何もしない
+Middle click	中クリック
+New window	新しいウィンドウ
+Close	閉じる
+Scroll to cycle windows	ホイールでウィンドウを切り替え
+The wheel over an icon steps through the app's windows	アイコンの上のホイールでアプリのウィンドウを順に切り替えます
+Scroll to change an app's volume	ホイールでアプリの音量を変更
+The wheel over an icon turns only that app up or down; with Ctrl when the one above is on	アイコンの上のホイールでそのアプリだけの音量を変えます。上の項目がオンなら Ctrl と一緒に
+Live info	ライブ情報
+The dock widens for a moment on a notification, a new song, USB, charging, internet and Caps Lock	通知、新しい曲、USB、充電、インターネット、Caps Lock の変化でドックが少しの間広がります
+Windows key	Windows キー
+Pressed alone	単独で押したとき
+Shortcuts such as Win+E stay the same	Win+E などのショートカットはそのままです
+Windows Start	Windows のスタート
+Task view	タスク ビュー
+Open an app	アプリを開く
+None chosen yet	まだ選ばれていません
+App to open	開くアプリ
+Choose…	選択…
+Also works in games	ゲーム中も有効
+When off, the Windows key alone does nothing over a fullscreen game	オフにすると、全画面のゲーム中は Windows キー単独では何も起きません
+Group windows	ウィンドウをまとめる
+When off every window gets its own icon	オフにするとウィンドウごとにアイコンが付きます
+Window previews	ウィンドウのプレビュー
+When hovering an icon	アイコンのポイント時
+Preview delay	プレビューの遅延
+Hiding	隠す動作
+Comes back when the pointer reaches the edge	ポインターが端に届くと戻ります
+Auto-hide delay	自動的に隠すまでの時間
+The tiles on the right of the dock. Drag the dots on the left to reorder.	ドックの右側のタイル。左の点をドラッグして並べ替えます。
+Look	見た目
+Group tiles	タイルをまとめる
+Neighbouring tiles of a kind share one piece of glass	隣り合う同じ種類のタイルが 1 枚のガラスを共有します
+Level bars	レベル バー
+For CPU, RAM and GPU; the last minute's graph when off	CPU、RAM、GPU 用。オフでは直近 1 分のグラフ
+Editing	編集
+Hide the pencil button	鉛筆ボタンを隠す
+Shown only while the pointer is on the dock	ポインターがドック上にあるときだけ表示
+City	都市
+Only this name is sent to open-meteo.com; nothing when empty	この名前だけが open-meteo.com に送信されます。空なら何も送りません
+E.g. London	例: 東京
+GIF / video / photo	GIF / 動画 / 写真
+Show left of Start	スタートの左に表示
+A GIF, a silent video (20 seconds at most) or a photo	GIF、音声なしの動画 (最長 20 秒)、または写真
+Height; a taller one makes the dock taller	高さ。大きくするとドックも高くなります
+Remove black background	黒い背景を取り除く
+Off: the picture is shown as it is	オフ: 画像をそのまま表示
+Library	ライブラリ
+What you add is kept by the app, even if you delete the original	追加したものは、元のファイルを削除してもアプリに残ります
+Add…	追加…
+The library is empty	ライブラリは空です
+In use	使用中
+Edit	編集
+Use	使う
+When clicking the clock	時計をクリックしたとき
+When clicking CPU / RAM	CPU / RAM をクリックしたとき
+24-hour clock	24 時間表示
+AM / PM when off	オフでは午前 / 午後
+Show seconds	秒を表示
+Show date	日付を表示
+Show weekday	曜日を表示
+Date format	日付の形式
+3 Dec	12月3日
+Weekday	曜日
+Running	実行中
+Not running	停止中
+The dock starts when you sign in	サインイン時にドックが始まります
+Background work pauses while a fullscreen app or game is in front	全画面のアプリやゲームが前面にある間は裏の処理を止めます
+In place of Windows	Windows の代わりに
+Own Start menu	独自のスタート メニュー
+The Start button opens the dock's menu instead of Windows' own	スタート ボタンで Windows ではなくドックのメニューを開きます
+Own notification area	独自の通知領域
+The dock hosts the tray icons; when off it reads Windows' own	トレイ アイコンをドックが受け持ちます。オフでは Windows のものを読み取ります
+Screen and sound	画面とサウンド
+Reserve space for windows	ウィンドウの場所を空ける
+Maximized windows stop above the dock	最大化したウィンドウはドックの上で止まります
+Works with the taskbar hidden and auto-hide off	タスク バーを隠し、自動的に隠す設定がオフのとき動作します
+Show in screenshots	スクリーンショットに表示
+When off the dock is left out of screenshots and recordings	オフにするとスクリーンショットや録画にドックが写りません
+Beep when volume changes	音量の変更時に音を鳴らす
+Language	言語
+Display language	表示言語
+Music effects	音楽の効果
+Waves, circling lights and a cover pulsing to the beat	波、回る光、リズムに合わせて脈打つジャケット
+Lyrics	歌詞
+Flow with the song under the player; its title and artist are looked up on lrclib.net and music.163.com (NetEase)	プレーヤーの下で曲に合わせて流れます。曲名とアーティストを lrclib.net と music.163.com (NetEase) で検索します
+Detach the music player	音楽プレーヤーを切り離す
+Becomes its own window you can move anywhere	好きな場所に動かせる独立したウィンドウになります
+Record screen time	スクリーンタイムを記録
+Adds the screen time tile to the dock; nothing is recorded when off	スクリーンタイムのタイルをドックに追加します。オフでは何も記録しません
+Settings file	設定ファイル
+Export	エクスポート
+Saved:	保存しました:
+Could not save:	保存できませんでした:
+Import	インポート
+Not a settings file:	設定ファイルではありません:
+Loaded:	読み込みました:
+Could not read:	読み取れませんでした:
+GIF, video, photo	GIF、動画、写真
+Find a setting	設定を検索
+Search results	検索結果
+Reset to defaults	既定値に戻す
+No matching settings	一致する設定はありません
+Apps on the dock	ドックのアプリ
+Hidden pins are not shown on the dock; Windows taskbar pins can only be hidden.	隠したピンはドックに表示されません。Windows のタスク バーのピンは隠すことだけできます。
+No pinned apps	ピン留めしたアプリはありません
+Added to the dock by you	自分でドックに追加
+From the Windows taskbar	Windows のタスク バーから
+Unpin	ピン留めを外す
+No tray icons pinned to the dock	ドックにピン留めしたトレイ アイコンはありません
+Reset pins	ピンをリセット
+The dock shows only the Windows taskbar pins	ドックには Windows のタスク バーのピンだけが表示されます
+Sure? Click again	よろしいですか？もう一度クリック
+No data for this day. Recorded while the screen time tile is on.	この日のデータはありません。スクリーンタイムのタイルがオンの間に記録されます。
+Dock tile	ドックのタイル
+Player	プレーヤー
+At its default place: top right of the screen	既定の場所: 画面の右上
+Detached player position	切り離したプレーヤーの位置
+Search apps, settings and files	アプリ、設定、ファイルを検索
+Change account settings	アカウント設定の変更
+All apps	すべてのアプリ
+Recommended	おすすめ
+Cats	ねこ
+Wind	風
+C: free	C: 空き
+Uptime	稼働時間
+Top memory users	メモリ使用量の上位
+Timer	タイマー
+Pause	一時停止
+Resume	再開
+Start with these minutes	この分数で開始
+Stopwatch	ストップウォッチ
+Stop	停止
+Background apps	バックグラウンド アプリ
+No background apps	バックグラウンド アプリはありません
+Open	開く
+Quit	終了
+Asks the app to quit	アプリに終了を求めます
+More…	その他…
+Unpin from the dock	ドックからピン留めを外す
+Pin to the dock	ドックにピン留めする
+The drive is no longer connected	ドライブは接続されていません
+The drive is in use: close its open files	ドライブは使用中です: 開いているファイルを閉じてください
+Removable drives	リムーバブル ドライブ
+No drives connected	接続中のドライブはありません
+USB drive	USB ドライブ
+free	空き
+Eject	取り出す
+Ejecting…	取り出し中…
+Safe to remove	安全に取り外せます
+Partly cloudy	晴れ時々曇り
+Cloudy	曇り
+Fog	霧
+Rain	雨
+Snow	雪
+Storm	雷雨
+Feels like	体感温度
+Humidity	湿度
+January	1月
+February	2月
+March	3月
+April	4月
+June	6月
+July	7月
+August	8月
+September	9月
+October	10月
+November	11月
+December	12月
+Install	インストール
+Update	更新
+Installing…	インストール中…
+LiqWin is ready	LiqWin の準備ができました
+Uninstall LiqWin?	LiqWin をアンインストールしますか？
+Uninstall	アンインストール
+Uninstalling…	アンインストール中…
+LiqWin is uninstalled	LiqWin をアンインストールしました
+Setup could not finish	セットアップを完了できませんでした
+Windows will ask for administrator rights	Windows が管理者権限を求めます
+Your settings and pictures are kept	設定と画像はそのまま残ります
+Try again	もう一度試す
+Free	自由
+Original	元のまま
+Clear glass	透明ガラス
+window	個のウィンドウ
+new notification	件の新しい通知
+app	個のアプリ
+Minimal	ミニマル
+Gamer RGB	ゲーミング RGB
+Dark acrylic	ダークアクリル
+Start button	スタートボタン
+Picture on the button	ボタンの画像
+The Windows button at the start of the dock	ドックの先頭にある Windows ボタン
+Built in	標準
+Photo	写真
+Button colour	ボタンの色
+This picture cannot be read, choose another	この画像は読み込めません。別の画像を選んでください
+The square in its middle is shown	中央の正方形の部分が表示されます
+Photo on the button	ボタンの写真
+Click animation	クリック時のアニメーション
+Plays for the Windows key too	Windows キーでも再生されます
+Burst	はじける
+Spin	回転
+Hop	ジャンプ

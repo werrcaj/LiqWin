@@ -1,0 +1,27 @@
+[package]
+name = "lgw_hook"
+version = "0.1.0"
+edition = "2021"
+
+# Loaded into Explorer's taskbar thread by the dock (SetWindowsHookEx): Explorer's answer to "where
+# does this window minimize to?" comes from the dock. See src/lib.rs.
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+# Its own workspace: built apart from the dock (`cargo build --release` in this folder).
+[workspace]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+panic = "abort"

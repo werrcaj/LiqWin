@@ -1,0 +1,656 @@
+Today	今天
+Clipboard history	剪贴板历史记录
+Clear	清除
+Nothing copied yet	尚未复制任何内容
+Text and images you copy show up here	复制的文本和图片会显示在这里
+Remove	移除
+PM	下午
+AM	上午
+Desktop	桌面
+Virtual desktops	虚拟桌面
+New desktop	新建桌面
+Task View	任务视图
+charging	正在充电
+ h	 小时
+ min	 分钟
+remaining	剩余
+This file could not be opened	无法打开此文件
+Drop the changes?	放弃更改？
+Cancel	取消
+Save and use	保存并使用
+Save as a copy	另存为副本
+Could not copy	无法复制
+Reset	重置
+Redo	重做
+Undo	撤消
+Could not save	无法保存
+Play / pause (space)	播放 / 暂停（空格）
+Loop	循环
+s	秒
+ (the longest)	（最长）
+In the dock	在程序坞中
+Crop	裁剪
+W	宽
+H	高
+Automatic	自动
+All	全部
+Centre	居中
+Turn and mirror	旋转和镜像
+Left	左
+Right	右
+Horizontal	水平
+Vertical	垂直
+Size	大小
+Height in the dock	在程序坞中的高度
+Width	宽度
+Corner radius	圆角半径
+Playback	播放
+Speed	速度
+Forwards	正向
+Back and forth	往返
+Colour	颜色
+Brightness	亮度
+Contrast	对比度
+Saturation	饱和度
+Default	默认
+Night	夜晚
+Ice	冰
+Rose Quartz	粉晶
+Ocean	海洋
+Forest	森林
+Sunset	日落
+Sun	周日
+Mon	周一
+Tue	周二
+Wed	周三
+Thu	周四
+Fri	周五
+Sat	周六
+Sunday	星期日
+Monday	星期一
+Tuesday	星期二
+Wednesday	星期三
+Thursday	星期四
+Friday	星期五
+Saturday	星期六
+Jan	1月
+Feb	2月
+Mar	3月
+Apr	4月
+May	5月
+Jun	6月
+Jul	7月
+Aug	8月
+Sep	9月
+Oct	10月
+Nov	11月
+Dec	12月
+Search or open	搜索或打开
+Charging	正在充电
+Battery	电池
+Muted	已静音
+click: unmute	单击：取消静音
+Volume · scroll	音量 · 滚轮
+Volume	音量
+Settings	设置
+Appearance	外观
+Glass	玻璃
+Size and position	大小和位置
+Behaviour	行为
+Clock	时钟
+Widgets	小组件
+Animations	动画
+System	系统
+Pinned apps	固定的应用
+Music player	音乐播放器
+Screen time	屏幕时间
+About	关于
+Glass tint	玻璃色调
+Dock size	程序坞大小
+Small	小
+Medium	中
+Large	大
+Extra large	特大
+Magnify icons on hover	悬停时放大图标
+Dock position	程序坞位置
+Bottom	底部
+Top	顶部
+Automatically hide the dock	自动隐藏程序坞
+Show the dock on every monitor	在所有显示器上显示程序坞
+Liquid glass effect	液态玻璃效果
+Window animations	窗口动画
+Hide the Windows taskbar	隐藏 Windows 任务栏
+The dock replaces the taskbar. It comes back when the dock closes.	程序坞会取代任务栏。程序坞关闭后任务栏会恢复。
+Quit the dock	退出程序坞
+Start the dock	启动程序坞
+Items shown in the dock	程序坞中显示的项目
+Start with Windows	随 Windows 启动
+Version	版本
+A floating glass dock for Windows.	适用于 Windows 的悬浮玻璃程序坞。
+Contains portions adapted from WinGlass (Ayoub-Yone), MIT License.	包含改编自 WinGlass (Ayoub-Yone) 的部分，MIT 许可证。
+CPU	处理器
+Memory	内存
+GPU	显卡
+Weather	天气
+Search	搜索
+Media	媒体
+Calendar	日历
+System monitor	系统监视器
+System tray	系统托盘
+Pinned tray icons	固定的托盘图标
+Quick settings	快速设置
+Keyboard layout	键盘布局
+Notifications	通知
+Show desktop	显示桌面
+Eject USB	弹出 USB
+GIF / sticker	GIF / 贴纸
+Power menu	电源菜单
+Recent files	最近的文件
+Back	返回
+Next	下一步
+Get started	开始使用
+Welcome to LiqWin	欢迎使用 LiqWin
+Select your language	选择语言
+Pick your glass tint	选择玻璃色调
+The dock and its popups use this tint	程序坞及其弹出窗口使用此色调
+Hide the Windows taskbar?	隐藏 Windows 任务栏？
+LiqWin can replace the taskbar. You can change this later in settings.	LiqWin 可以取代任务栏。以后可以在设置中更改。
+Yes, hide it	是，隐藏
+No, keep it	否，保留
+You're all set!	一切就绪！
+Open settings any time by right-clicking the dock or with the LiqWin Settings shortcut on your desktop.	随时可以右键单击程序坞，或使用桌面上的 LiqWin Settings 快捷方式打开设置。
+Tasks	任务
+Recent	最近
+Frequent	常用
+Window layouts	窗口布局
+Arrange your windows, type a name, save. One click brings them back.	排列好窗口，输入名称并保存。单击一下即可恢复。
+windows	个窗口
+Delete it? Click again	删除？请再次单击
+Delete	删除
+Name: Game, Work…	名称：游戏、工作…
+Replace	替换
+Save	保存
+Show lyrics	显示歌词
+Hide lyrics	隐藏歌词
+No lyrics found for this song	未找到这首歌的歌词
+Could not reach the lyrics server	无法连接歌词服务器
+Looking for lyrics…	正在查找歌词…
+Pinned	已固定
+Unpin from taskbar	从任务栏取消固定
+Pin to taskbar	固定到任务栏
+End task	结束任务
+Close all windows	关闭所有窗口
+Close window	关闭窗口
+USB drive connected	USB 驱动器已连接
+On battery	使用电池
+Battery low	电量低
+Back online	已恢复联网
+No internet	无 Internet
+Detach: move it anywhere	分离：可移到任意位置
+Back to the dock	返回程序坞
+Done editing	完成编辑
+Edit the dock: drag tiles, − hides one	编辑程序坞：拖动磁贴，− 可隐藏
+Eject USB drive	弹出 USB 驱动器
+Screen time today	今天的屏幕时间
+Power	电源
+Time is up	时间到
+Caps Lock on	大写锁定已开启
+Caps Lock off	大写锁定已关闭
+GIF / video / photo: change it in Settings > Widgets	GIF / 视频 / 照片：在设置 > 小组件中更改
+Start	开始
+Transparency	透明度
+LiqWin settings	LiqWin 设置
+Window layouts…	窗口布局…
+Task Manager	任务管理器
+Restart the dock	重启程序坞
+Exit the dock	退出程序坞
+Nothing playing	没有正在播放的内容
+Playing media will show up here	正在播放的媒体会显示在这里
+No internet access	无 Internet 访问
+Not connected	未连接
+now	刚刚
+min	分钟
+h	小时
+d	天
+new notifications	条新通知
+new	条新
+Windows notification settings	Windows 通知设置
+Clear all	全部清除
+Notifications can not be read	无法读取通知
+Windows does not allow it	Windows 不允许
+All caught up	没有未读内容
+No new notifications	没有新通知
+Open the permission	打开权限
+Show less	收起
+more	条更多
+Lock	锁定
+Sleep	睡眠
+Sign out	注销
+Restart	重启
+Shut down	关机
+click to confirm	单击以确认
+Minimized	已最小化
+WLAN service is not running	WLAN 服务未运行
+No Wi-Fi adapter	没有 Wi-Fi 适配器
+Could not read the network list	无法读取网络列表
+No saved profile	没有已保存的配置文件
+Could not connect	无法连接
+Display	显示
+Built-in display	内置显示器
+System sounds	系统声音
+Mute / unmute	静音 / 取消静音
+Internet access	Internet 访问
+Sound	声音
+Output device	输出设备
+No output devices found	未找到输出设备
+Master	主音量
+Apps	应用
+Sound output	声音输出
+More sound settings	更多声音设置
+Airplane mode	飞行模式
+Mobile hotspot	移动热点
+Night light	夜间模式
+Battery saver	节电模式
+Focus	专注
+Accessibility	辅助功能
+Power & battery	电源和电池
+Wi-Fi is off	Wi-Fi 已关闭
+More Wi-Fi settings	更多 Wi-Fi 设置
+Location permission is needed to list networks	需要位置权限才能列出网络
+Open location settings	打开位置设置
+Searching for networks…	正在搜索网络…
+Connected, no internet	已连接，无 Internet
+Connected	已连接
+Open folder	打开文件夹
+No recent files	没有最近的文件
+m	分钟
+apps	个应用
+No data yet	暂无数据
+The apps you use today show up here	今天使用的应用会显示在这里
+Enter: copy	Enter：复制
+App	应用
+Open window	打开窗口
+Press Enter again to confirm	再次按 Enter 确认
+Virtual desktop	虚拟桌面
+Open in browser	在浏览器中打开
+Search the web	搜索网页
+Volume mixer	音量合成器
+Focus / Do not disturb	专注 / 请勿打扰
+Power & sleep	电源和睡眠
+Storage	存储
+Multitasking	多任务处理
+Clipboard	剪贴板
+Bluetooth & devices	蓝牙和其他设备
+Printers & scanners	打印机和扫描仪
+Mouse	鼠标
+Touchpad	触摸板
+Typing	输入
+AutoPlay	自动播放
+Network & internet	网络和 Internet
+Wi-Fi	WLAN
+Ethernet	以太网
+Proxy	代理
+Background	背景
+Colors	颜色
+Lock screen	锁屏界面
+Themes	主题
+Taskbar	任务栏
+Fonts	字体
+Installed apps	安装的应用
+Default apps	默认应用
+Startup apps	启动应用
+Your info	你的信息
+Sign-in options	登录选项
+Other users	其他用户
+Date & time	日期和时间
+Language & region	语言和区域
+Speech	语音
+Game mode	游戏模式
+Text size	文本大小
+Color filters	颜色滤镜
+Narrator	讲述人
+Privacy & security	隐私和安全性
+Location	位置
+Microphone permissions	麦克风权限
+Camera permissions	相机权限
+Windows Update	Windows 更新
+Windows Security	Windows 安全中心
+Backup	备份
+Recovery	恢复
+Activation	激活
+Troubleshoot	疑难解答
+For developers	开发者选项
+Search apps and files	搜索应用和文件
+Now playing and its controls	正在播放的内容及控制
+Processor load	处理器负载
+Memory in use	已用内存
+Graphics card load	显卡负载
+Battery level and charging	电量和充电状态
+Volume; change it with the wheel	音量；用滚轮调节
+Wi-Fi, Bluetooth, brightness	Wi-Fi、蓝牙、亮度
+Switch virtual desktops	切换虚拟桌面
+Safely remove plugged-in drives	安全移除已连接的驱动器
+How long you used each app today	今天每个应用的使用时长
+Recently opened files	最近打开的文件
+Recently copied items	最近复制的内容
+Lock, sleep, restart, shut down	锁定、睡眠、重启、关机
+Hidden notification area icons	隐藏的通知区域图标
+Tray icons that always show	始终显示的托盘图标
+Temperature and sky; type your city below first	温度和天气；请先在下方输入城市
+Incoming notifications and how many are unread	收到的通知和未读数量
+Clock, timer and stopwatch	时钟、计时器和秒表
+Click the corner to show the desktop	单击角落显示桌面
+Ready-made looks	预设外观
+Glass colour	玻璃颜色
+Colour from	颜色来源
+The colour picked below	下方选择的颜色
+The wallpaper behind the dock	程序坞后面的壁纸
+Light in Windows' light mode, your colour in dark mode	Windows 浅色模式下为浅色，深色模式下为你的颜色
+Light from 07:00 to 19:00, your colour at night	07:00 至 19:00 为浅色，夜间为你的颜色
+My pick	我的选择
+Wallpaper	壁纸
+Day/night	昼/夜
+Picking one turns the wallpaper colour off	选择颜色后将关闭壁纸取色
+A preset or your own colour	预设或自定义颜色
+Custom	自定义
+Album art colour while music plays	播放音乐时使用专辑封面颜色
+Back to the usual colour when it stops	停止后恢复平时的颜色
+Accent and text	强调色和文字
+Accent colour	强调色
+From the wallpaper, or the cover while music plays	取自壁纸，播放音乐时取自封面
+Windows' accent colour	Windows 的强调色
+Your own colour	自定义颜色
+Lively	鲜活
+Custom accent	自定义强调色
+Click the colour to change it	单击颜色进行更改
+Text colour	文字颜色
+The dock's text. Auto: whichever is readable on the glass	程序坞的文字。自动：选择在玻璃上清晰可读的颜色
+Auto	自动
+Light	浅色
+Dark	深色
+Live glass refracting the desktop; acrylic when off	折射桌面的实时玻璃；关闭时为亚克力
+Tint opacity	色调不透明度
+How strongly the tint colours the glass	色调对玻璃着色的强度
+Blur strength	模糊强度
+How frosted the glass is; 0 = perfectly clear glass	玻璃的磨砂程度；0 = 完全透明的玻璃
+0% = solid colour, 50% = normal glass, 100% = fully clear; also on the dock's right-click menu	0% = 纯色，50% = 普通玻璃，100% = 完全透明；也可在程序坞右键菜单中调节
+Gloss	光泽
+Top reflection band and highlights; 300% = ultra glossy	顶部反光带和高光；300% = 超亮
+Refraction	折射
+How far the rim bends the desktop	边缘使桌面弯曲的程度
+Rim brightness	边缘亮度
+Specular highlight on the rim	边缘的镜面高光
+Chromatic aberration	色差
+Red / blue prism split at the edge	边缘的红 / 蓝棱镜分色
+Thick glass	厚玻璃
+The dock looks like a thick slab of glass with a wide bevel	程序坞看起来像一块带宽斜边的厚玻璃
+Calm bright colours	柔化鲜艳颜色
+Keeps text readable over colourful windows	让文字在彩色窗口上保持可读
+Glass bulge	玻璃凸起
+The glass swells like a lens under the hovered icon	玻璃在悬停图标下像透镜一样鼓起
+Size and shape	大小和形状
+Scale of the dock and its popups	程序坞及其弹出窗口的缩放
+Corner style	边角样式
+Pill	胶囊
+Rounded	圆角
+Square	直角
+Shadow	阴影
+A soft shadow around the dock	程序坞周围的柔和阴影
+Icon size	图标大小
+Tile height	磁贴高度
+Clock, CPU, RAM and volume tiles	时钟、处理器、内存和音量磁贴
+Spacing	间距
+Gap between items	项目之间的间隔
+Padding	内边距
+Between the glass edge and the items	玻璃边缘与项目之间
+Start button width	开始按钮宽度
+Shows "Start" when wide	较宽时显示“开始”
+Position	位置
+Edge gap	边缘间隔
+Distance from the screen edge	与屏幕边缘的距离
+Full width	全宽
+Spans the whole screen like a taskbar	像任务栏一样横跨整个屏幕
+Horizontal offset	水平偏移
+Left (-) or right (+) of centre	中心偏左 (-) 或偏右 (+)
+Icons	图标
+Magnification	放大
+Window indicator	窗口指示器
+How open windows are shown	打开的窗口如何显示
+Dots	圆点
+Number	数字
+None	无
+Dock	程序坞
+Popups	弹出窗口
+When the Start menu and cards open	开始菜单和卡片打开时
+Rise	上升
+Spring	弹簧
+Zoom	缩放
+Fade	淡入淡出
+Off	关闭
+Hovering a tile	悬停在磁贴上
+Lift	抬起
+Glow	发光
+Bounce	弹跳
+None of the ones below run when off	关闭后，以下动画都不运行
+Duration	时长
+Opening	打开
+Closing	关闭时
+Shrink	缩小
+Fall	下落
+Minimizing	最小化
+Flies into its dock icon	飞入其程序坞图标
+Genie	神灯
+Scale	缩放
+Maximizing	最大化
+Smooth	平滑
+Dragging	拖动
+Wobbly	摇晃
+Jelly	果冻
+Elastic	弹性
+Clicks and wheel	单击和滚轮
+Click on the active app	单击活动应用
+Minimize	最小化
+Nothing	无操作
+Middle click	中键单击
+New window	新窗口
+Close	关闭
+Scroll to cycle windows	滚轮切换窗口
+The wheel over an icon steps through the app's windows	在图标上滚动滚轮可依次切换该应用的窗口
+Scroll to change an app's volume	滚轮调节应用音量
+The wheel over an icon turns only that app up or down; with Ctrl when the one above is on	在图标上滚动滚轮只调节该应用的音量；上一项开启时需按住 Ctrl
+Live info	实时信息
+The dock widens for a moment on a notification, a new song, USB, charging, internet and Caps Lock	收到通知、切换歌曲、USB、充电、联网和大写锁定变化时，程序坞会短暂变宽
+Windows key	Windows 键
+Pressed alone	单独按下时
+Shortcuts such as Win+E stay the same	Win+E 等快捷键保持不变
+Windows Start	Windows 开始菜单
+Task view	任务视图
+Open an app	打开应用
+None chosen yet	尚未选择
+App to open	要打开的应用
+Choose…	选择…
+Also works in games	在游戏中也有效
+When off, the Windows key alone does nothing over a fullscreen game	关闭后，在全屏游戏中单独按 Windows 键不起作用
+Group windows	合并窗口
+When off every window gets its own icon	关闭后每个窗口都有自己的图标
+Window previews	窗口预览
+When hovering an icon	悬停在图标上时
+Preview delay	预览延迟
+Hiding	隐藏
+Comes back when the pointer reaches the edge	指针到达边缘时重新出现
+Auto-hide delay	自动隐藏延迟
+The tiles on the right of the dock. Drag the dots on the left to reorder.	程序坞右侧的磁贴。拖动左侧的圆点可重新排序。
+Look	外观
+Group tiles	合并磁贴
+Neighbouring tiles of a kind share one piece of glass	相邻的同类磁贴共用一块玻璃
+Level bars	电平条
+For CPU, RAM and GPU; the last minute's graph when off	用于处理器、内存和显卡；关闭时显示最近一分钟的图表
+Editing	编辑
+Hide the pencil button	隐藏铅笔按钮
+Shown only while the pointer is on the dock	仅当指针在程序坞上时显示
+City	城市
+Only this name is sent to open-meteo.com; nothing when empty	只有此名称会发送到 open-meteo.com；留空则不发送
+E.g. London	例如：北京
+GIF / video / photo	GIF / 视频 / 照片
+Show left of Start	显示在开始按钮左侧
+A GIF, a silent video (20 seconds at most) or a photo	GIF、无声视频（最长 20 秒）或照片
+Height; a taller one makes the dock taller	高度；越高程序坞也越高
+Remove black background	去除黑色背景
+Off: the picture is shown as it is	关闭：按原样显示图片
+Library	图库
+What you add is kept by the app, even if you delete the original	添加的内容由应用保存，即使删除原文件也不会丢失
+Add…	添加…
+The library is empty	图库为空
+In use	使用中
+Edit	编辑
+Use	使用
+When clicking the clock	单击时钟时
+When clicking CPU / RAM	单击处理器 / 内存时
+24-hour clock	24 小时制
+AM / PM when off	关闭时为上午 / 下午
+Show seconds	显示秒
+Show date	显示日期
+Show weekday	显示星期
+Date format	日期格式
+3 Dec	12月3日
+Weekday	星期
+Running	正在运行
+Not running	未运行
+The dock starts when you sign in	登录时启动程序坞
+Background work pauses while a fullscreen app or game is in front	全屏应用或游戏在前台时暂停后台工作
+In place of Windows	取代 Windows
+Own Start menu	自带开始菜单
+The Start button opens the dock's menu instead of Windows' own	开始按钮打开程序坞的菜单，而不是 Windows 的菜单
+Own notification area	自带通知区域
+The dock hosts the tray icons; when off it reads Windows' own	由程序坞承载托盘图标；关闭时读取 Windows 的图标
+Screen and sound	屏幕和声音
+Reserve space for windows	为窗口预留空间
+Maximized windows stop above the dock	最大化窗口止于程序坞上方
+Works with the taskbar hidden and auto-hide off	需隐藏任务栏并关闭自动隐藏
+Show in screenshots	在截图中显示
+When off the dock is left out of screenshots and recordings	关闭后截图和录屏中不会出现程序坞
+Beep when volume changes	音量变化时发出提示音
+Language	语言
+Display language	显示语言
+Music effects	音乐效果
+Waves, circling lights and a cover pulsing to the beat	波浪、环绕灯光和随节拍跳动的封面
+Lyrics	歌词
+Flow with the song under the player; its title and artist are looked up on lrclib.net and music.163.com (NetEase)	在播放器下方随歌曲滚动；歌名和歌手会在 lrclib.net 和 music.163.com（网易云）上查询
+Detach the music player	分离音乐播放器
+Becomes its own window you can move anywhere	变成可移到任意位置的独立窗口
+Record screen time	记录屏幕时间
+Adds the screen time tile to the dock; nothing is recorded when off	在程序坞中添加屏幕时间磁贴；关闭时不记录任何内容
+Settings file	设置文件
+Export	导出
+Saved:	已保存：
+Could not save:	无法保存：
+Import	导入
+Not a settings file:	不是设置文件：
+Loaded:	已加载：
+Could not read:	无法读取：
+GIF, video, photo	GIF、视频、照片
+Find a setting	查找设置
+Search results	搜索结果
+Reset to defaults	恢复默认设置
+No matching settings	没有匹配的设置
+Apps on the dock	程序坞上的应用
+Hidden pins are not shown on the dock; Windows taskbar pins can only be hidden.	隐藏的固定项不会显示在程序坞上；Windows 任务栏的固定项只能隐藏。
+No pinned apps	没有固定的应用
+Added to the dock by you	由你添加到程序坞
+From the Windows taskbar	来自 Windows 任务栏
+Unpin	取消固定
+No tray icons pinned to the dock	没有固定到程序坞的托盘图标
+Reset pins	重置固定项
+The dock shows only the Windows taskbar pins	程序坞只显示 Windows 任务栏的固定项
+Sure? Click again	确定？请再次单击
+No data for this day. Recorded while the screen time tile is on.	这一天没有数据。屏幕时间磁贴开启时才会记录。
+Dock tile	程序坞磁贴
+Player	播放器
+At its default place: top right of the screen	在默认位置：屏幕右上角
+Detached player position	分离的播放器位置
+Search apps, settings and files	搜索应用、设置和文件
+Change account settings	更改帐户设置
+All apps	所有应用
+Recommended	推荐
+Cats	猫咪
+Wind	风
+C: free	C: 可用
+Uptime	运行时间
+Top memory users	内存占用最多
+Timer	计时器
+Pause	暂停
+Resume	继续
+Start with these minutes	以这些分钟数开始
+Stopwatch	秒表
+Stop	停止
+Background apps	后台应用
+No background apps	没有后台应用
+Open	打开
+Quit	退出
+Asks the app to quit	请求应用退出
+More…	更多…
+Unpin from the dock	从程序坞取消固定
+Pin to the dock	固定到程序坞
+The drive is no longer connected	驱动器已断开
+The drive is in use: close its open files	驱动器正在使用：请关闭其打开的文件
+Removable drives	可移动驱动器
+No drives connected	未连接驱动器
+USB drive	USB 驱动器
+free	可用
+Eject	弹出
+Ejecting…	正在弹出…
+Safe to remove	可以安全移除
+Partly cloudy	局部多云
+Cloudy	多云
+Fog	雾
+Rain	雨
+Snow	雪
+Storm	雷暴
+Feels like	体感
+Humidity	湿度
+January	一月
+February	二月
+March	三月
+April	四月
+June	六月
+July	七月
+August	八月
+September	九月
+October	十月
+November	十一月
+December	十二月
+Install	安装
+Update	更新
+Installing…	正在安装…
+LiqWin is ready	LiqWin 已就绪
+Uninstall LiqWin?	要卸载 LiqWin 吗？
+Uninstall	卸载
+Uninstalling…	正在卸载…
+LiqWin is uninstalled	LiqWin 已卸载
+Setup could not finish	安装未能完成
+Windows will ask for administrator rights	Windows 将请求管理员权限
+Your settings and pictures are kept	你的设置和图片会保留
+Try again	重试
+Free	自由
+Original	原始
+Clear glass	透明玻璃
+window	个窗口
+new notification	条新通知
+app	个应用
+Minimal	简约
+Gamer RGB	电竞 RGB
+Dark acrylic	深色亚克力
+Start button	开始按钮
+Picture on the button	按钮图片
+The Windows button at the start of the dock	Dock 开头的 Windows 按钮
+Built in	内置
+Photo	照片
+Button colour	按钮颜色
+This picture cannot be read, choose another	无法读取此图片，请另选一张
+The square in its middle is shown	显示中间的正方形部分
+Photo on the button	按钮照片
+Click animation	点击动画
+Plays for the Windows key too	按 Windows 键时也会播放
+Burst	炸开
+Spin	旋转
+Hop	跳动

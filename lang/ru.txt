@@ -1,0 +1,652 @@
+Today	Сегодня
+Clipboard history	Журнал буфера обмена
+Clear	Очистить
+Nothing copied yet	Пока ничего не скопировано
+Text and images you copy show up here	Здесь появятся скопированные тексты и картинки
+Remove	Удалить
+Desktop	Рабочий стол
+Virtual desktops	Виртуальные рабочие столы
+New desktop	Новый рабочий стол
+Task View	Представление задач
+charging	заряжается
+ h	 ч
+ min	 мин
+remaining	осталось
+This file could not be opened	Не удалось открыть файл
+Drop the changes?	Отменить изменения?
+Cancel	Отмена
+Save and use	Сохранить и использовать
+Save as a copy	Сохранить копию
+Could not copy	Не удалось скопировать
+Reset	Сбросить
+Redo	Повторить
+Undo	Отменить
+Could not save	Не удалось сохранить
+Play / pause (space)	Воспроизведение / пауза (пробел)
+Loop	Повтор
+s	с
+ (the longest)	 (максимум)
+In the dock	В доке
+Crop	Обрезка
+W	Ш
+H	В
+Automatic	Автоматически
+All	Всё
+Centre	По центру
+Turn and mirror	Поворот и отражение
+Left	Слева
+Right	Справа
+Horizontal	По горизонтали
+Vertical	По вертикали
+Size	Размер
+Height in the dock	Высота в доке
+Width	Ширина
+Corner radius	Радиус углов
+Playback	Воспроизведение
+Speed	Скорость
+Forwards	Вперёд
+Back and forth	Вперёд и назад
+Colour	Цвет
+Brightness	Яркость
+Contrast	Контраст
+Saturation	Насыщенность
+Default	По умолчанию
+Night	Ночь
+Ice	Лёд
+Rose Quartz	Розовый кварц
+Ocean	Океан
+Forest	Лес
+Sunset	Закат
+Sun	Вс
+Mon	Пн
+Tue	Вт
+Wed	Ср
+Thu	Чт
+Fri	Пт
+Sat	Сб
+Sunday	Воскресенье
+Monday	Понедельник
+Tuesday	Вторник
+Wednesday	Среда
+Thursday	Четверг
+Friday	Пятница
+Saturday	Суббота
+Jan	янв
+Feb	фев
+Mar	мар
+Apr	апр
+May	май
+Jun	июн
+Jul	июл
+Aug	авг
+Sep	сен
+Oct	окт
+Nov	ноя
+Dec	дек
+Search or open	Найти или открыть
+Charging	Заряжается
+Battery	Батарея
+Muted	Без звука
+click: unmute	щелчок: включить звук
+Volume · scroll	Громкость · колесо
+Volume	Громкость
+Settings	Параметры
+Appearance	Оформление
+Glass	Стекло
+Size and position	Размер и положение
+Behaviour	Поведение
+Clock	Часы
+Widgets	Виджеты
+Animations	Анимация
+System	Система
+Pinned apps	Закреплённые
+Music player	Музыкальный плеер
+Screen time	Экранное время
+About	О программе
+Glass tint	Оттенок стекла
+Dock size	Размер дока
+Small	Маленький
+Medium	Средний
+Large	Большой
+Extra large	Очень большой
+Magnify icons on hover	Увеличивать значки при наведении
+Dock position	Положение дока
+Bottom	Внизу
+Top	Вверху
+Automatically hide the dock	Автоматически скрывать док
+Show the dock on every monitor	Показывать док на всех мониторах
+Liquid glass effect	Эффект жидкого стекла
+Window animations	Анимация окон
+Hide the Windows taskbar	Скрыть панель задач Windows
+The dock replaces the taskbar. It comes back when the dock closes.	Док заменяет панель задач. Она вернётся, когда док закроется.
+Quit the dock	Закрыть док
+Start the dock	Запустить док
+Items shown in the dock	Элементы дока
+Start with Windows	Запускать вместе с Windows
+Version	Версия
+A floating glass dock for Windows.	Парящий стеклянный док для Windows.
+Contains portions adapted from WinGlass (Ayoub-Yone), MIT License.	Содержит части WinGlass (Ayoub-Yone), лицензия MIT.
+CPU	ЦП
+Memory	Память
+Weather	Погода
+Search	Поиск
+Media	Медиа
+Calendar	Календарь
+System monitor	Монитор системы
+System tray	Область уведомлений
+Pinned tray icons	Закреплённые значки уведомлений
+Quick settings	Быстрые параметры
+Keyboard layout	Раскладка клавиатуры
+Notifications	Уведомления
+Show desktop	Показать рабочий стол
+Eject USB	Извлечь USB
+GIF / sticker	GIF / стикер
+Power menu	Меню питания
+Recent files	Недавние файлы
+Back	Назад
+Next	Далее
+Get started	Начать
+Welcome to LiqWin	Добро пожаловать в LiqWin
+Select your language	Выберите язык
+Pick your glass tint	Выберите оттенок стекла
+The dock and its popups use this tint	Док и его окна используют этот оттенок
+Hide the Windows taskbar?	Скрыть панель задач Windows?
+LiqWin can replace the taskbar. You can change this later in settings.	LiqWin может заменить панель задач. Это можно изменить позже в параметрах.
+Yes, hide it	Да, скрыть
+No, keep it	Нет, оставить
+You're all set!	Всё готово!
+Open settings any time by right-clicking the dock or with the LiqWin Settings shortcut on your desktop.	Параметры всегда можно открыть правой кнопкой мыши на доке или ярлыком LiqWin Settings на рабочем столе.
+Tasks	Задачи
+Recent	Недавние
+Frequent	Частые
+Window layouts	Раскладки окон
+Arrange your windows, type a name, save. One click brings them back.	Расставьте окна, введите имя и сохраните. Один щелчок вернёт их на место.
+windows	окна
+Delete it? Click again	Удалить? Щёлкните ещё раз
+Delete	Удалить
+Name: Game, Work…	Имя: Игра, Работа…
+Replace	Заменить
+Save	Сохранить
+Show lyrics	Показать текст песни
+Hide lyrics	Скрыть текст песни
+No lyrics found for this song	Текст этой песни не найден
+Could not reach the lyrics server	Сервер текстов недоступен
+Looking for lyrics…	Поиск текста…
+Pinned	Закреплено
+Unpin from taskbar	Открепить от панели задач
+Pin to taskbar	Закрепить на панели задач
+End task	Снять задачу
+Close all windows	Закрыть все окна
+Close window	Закрыть окно
+USB drive connected	USB-накопитель подключён
+On battery	Работа от батареи
+Battery low	Батарея разряжена
+Back online	Снова в сети
+No internet	Нет интернета
+Detach: move it anywhere	Отсоединить: переместите куда угодно
+Back to the dock	Вернуть в док
+Done editing	Закончить правку
+Edit the dock: drag tiles, − hides one	Правка дока: перетаскивайте плитки, − скрывает
+Eject USB drive	Извлечь USB-накопитель
+Screen time today	Экранное время сегодня
+Power	Питание
+Time is up	Время вышло
+Caps Lock on	Caps Lock включён
+Caps Lock off	Caps Lock выключен
+GIF / video / photo: change it in Settings > Widgets	GIF / видео / фото: меняется в Параметры > Виджеты
+Start	Пуск
+Transparency	Прозрачность
+LiqWin settings	Параметры LiqWin
+Window layouts…	Раскладки окон…
+Task Manager	Диспетчер задач
+Restart the dock	Перезапустить док
+Exit the dock	Закрыть док
+Nothing playing	Ничего не воспроизводится
+Playing media will show up here	Здесь появится то, что играет
+No internet access	Нет доступа к интернету
+Not connected	Не подключено
+now	сейчас
+min	мин
+h	ч
+d	д
+new notifications	новых уведомлений
+new	новых
+Windows notification settings	Параметры уведомлений Windows
+Clear all	Очистить всё
+Notifications can not be read	Не удаётся прочитать уведомления
+Windows does not allow it	Windows не разрешает
+All caught up	Всё просмотрено
+No new notifications	Новых уведомлений нет
+Open the permission	Открыть разрешение
+Show less	Свернуть
+more	ещё
+Lock	Заблокировать
+Sleep	Спящий режим
+Sign out	Выйти
+Restart	Перезагрузить
+Shut down	Завершить работу
+click to confirm	щёлкните для подтверждения
+Minimized	Свёрнуто
+WLAN service is not running	Служба WLAN не запущена
+No Wi-Fi adapter	Нет адаптера Wi-Fi
+Could not read the network list	Не удалось прочитать список сетей
+No saved profile	Нет сохранённого профиля
+Could not connect	Не удалось подключиться
+Display	Экран
+Built-in display	Встроенный экран
+System sounds	Системные звуки
+Mute / unmute	Выключить / включить звук
+Internet access	Доступ к интернету
+Sound	Звук
+Output device	Устройство вывода
+No output devices found	Устройства вывода не найдены
+Master	Общая
+Apps	Приложения
+Sound output	Вывод звука
+More sound settings	Другие параметры звука
+Airplane mode	Режим «в самолёте»
+Mobile hotspot	Мобильный хот-спот
+Night light	Ночной свет
+Battery saver	Экономия заряда
+Focus	Фокусировка
+Accessibility	Специальные возможности
+Power & battery	Питание и батарея
+Wi-Fi is off	Wi-Fi выключен
+More Wi-Fi settings	Другие параметры Wi-Fi
+Location permission is needed to list networks	Чтобы показать сети, нужен доступ к местоположению
+Open location settings	Открыть параметры местоположения
+Searching for networks…	Поиск сетей…
+Connected, no internet	Подключено, без интернета
+Connected	Подключено
+Open folder	Открыть папку
+No recent files	Нет недавних файлов
+m	мин
+apps	приложения
+No data yet	Данных пока нет
+The apps you use today show up here	Здесь появятся приложения, которыми вы пользовались сегодня
+Enter: copy	Enter: копировать
+App	Приложение
+Open window	Открыть окно
+Press Enter again to confirm	Нажмите Enter ещё раз для подтверждения
+Virtual desktop	Виртуальный рабочий стол
+Open in browser	Открыть в браузере
+Search the web	Искать в интернете
+Volume mixer	Микшер громкости
+Focus / Do not disturb	Фокусировка / Не беспокоить
+Power & sleep	Питание и спящий режим
+Storage	Память устройства
+Multitasking	Многозадачность
+Clipboard	Буфер обмена
+Bluetooth & devices	Bluetooth и устройства
+Printers & scanners	Принтеры и сканеры
+Mouse	Мышь
+Touchpad	Сенсорная панель
+Typing	Ввод
+AutoPlay	Автозапуск
+Network & internet	Сеть и интернет
+Proxy	Прокси
+Background	Фон
+Colors	Цвета
+Lock screen	Экран блокировки
+Themes	Темы
+Taskbar	Панель задач
+Fonts	Шрифты
+Installed apps	Установленные приложения
+Default apps	Приложения по умолчанию
+Startup apps	Автозагрузка
+Your info	Ваши данные
+Sign-in options	Варианты входа
+Other users	Другие пользователи
+Date & time	Дата и время
+Language & region	Язык и регион
+Speech	Речь
+Game mode	Игровой режим
+Text size	Размер текста
+Color filters	Цветные фильтры
+Narrator	Экранный диктор
+Privacy & security	Конфиденциальность и защита
+Location	Расположение
+Microphone permissions	Доступ к микрофону
+Camera permissions	Доступ к камере
+Windows Update	Центр обновления Windows
+Windows Security	Безопасность Windows
+Backup	Архивация
+Recovery	Восстановление
+Activation	Активация
+Troubleshoot	Устранение неполадок
+For developers	Для разработчиков
+Search apps and files	Поиск приложений и файлов
+Now playing and its controls	Что играет и управление
+Processor load	Загрузка процессора
+Memory in use	Занятая память
+Graphics card load	Загрузка видеокарты
+Battery level and charging	Заряд батареи и зарядка
+Volume; change it with the wheel	Громкость; меняется колесом мыши
+Wi-Fi, Bluetooth, brightness	Wi-Fi, Bluetooth, яркость
+Switch virtual desktops	Переключение виртуальных рабочих столов
+Safely remove plugged-in drives	Безопасное извлечение накопителей
+How long you used each app today	Сколько времени сегодня заняло каждое приложение
+Recently opened files	Недавно открытые файлы
+Recently copied items	Недавно скопированное
+Lock, sleep, restart, shut down	Блокировка, сон, перезагрузка, выключение
+Hidden notification area icons	Скрытые значки области уведомлений
+Tray icons that always show	Значки, которые видны всегда
+Temperature and sky; type your city below first	Температура и небо; сначала введите свой город ниже
+Incoming notifications and how many are unread	Входящие уведомления и число непрочитанных
+Clock, timer and stopwatch	Часы, таймер и секундомер
+Click the corner to show the desktop	Щёлкните угол, чтобы показать рабочий стол
+Ready-made looks	Готовые стили
+Glass colour	Цвет стекла
+Colour from	Источник цвета
+The colour picked below	Цвет, выбранный ниже
+The wallpaper behind the dock	Обои за доком
+Light in Windows' light mode, your colour in dark mode	Светлый в светлом режиме Windows, ваш цвет в тёмном
+Light from 07:00 to 19:00, your colour at night	Светлый с 07:00 до 19:00, ночью ваш цвет
+My pick	Мой выбор
+Wallpaper	Обои
+Day/night	День/ночь
+Picking one turns the wallpaper colour off	Выбор цвета отключает цвет обоев
+A preset or your own colour	Готовый или свой цвет
+Custom	Свой
+Album art colour while music plays	Цвет обложки во время музыки
+Back to the usual colour when it stops	Возвращается к обычному, когда музыка кончится
+Accent and text	Акцент и текст
+Accent colour	Цвет акцента
+From the wallpaper, or the cover while music plays	Из обоев или с обложки во время музыки
+Windows' accent colour	Цвет акцента Windows
+Your own colour	Ваш собственный цвет
+Lively	Живой
+Custom accent	Свой акцент
+Click the colour to change it	Щёлкните цвет, чтобы изменить его
+Text colour	Цвет текста
+The dock's text. Auto: whichever is readable on the glass	Текст дока. Авто: тот, что читается на стекле
+Auto	Авто
+Light	Светлый
+Dark	Тёмный
+Live glass refracting the desktop; acrylic when off	Живое стекло, преломляющее рабочий стол; если выключено, акрил
+Tint opacity	Плотность оттенка
+How strongly the tint colours the glass	Насколько сильно оттенок окрашивает стекло
+Blur strength	Сила размытия
+How frosted the glass is; 0 = perfectly clear glass	Насколько стекло матовое; 0 = совершенно прозрачное
+0% = solid colour, 50% = normal glass, 100% = fully clear; also on the dock's right-click menu	0% = сплошной цвет, 50% = обычное стекло, 100% = прозрачное; есть и в меню правой кнопки дока
+Gloss	Глянец
+Top reflection band and highlights; 300% = ultra glossy	Полоса отражения сверху и блики; 300% = сильный глянец
+Refraction	Преломление
+How far the rim bends the desktop	Насколько край искривляет рабочий стол
+Rim brightness	Яркость края
+Specular highlight on the rim	Блик на крае
+Chromatic aberration	Хроматическая аберрация
+Red / blue prism split at the edge	Красно-синее разделение на краю
+Thick glass	Толстое стекло
+The dock looks like a thick slab of glass with a wide bevel	Док похож на толстую плиту стекла с широкой фаской
+Calm bright colours	Приглушать яркие цвета
+Keeps text readable over colourful windows	Текст остаётся читаемым над пёстрыми окнами
+Glass bulge	Выпуклость стекла
+The glass swells like a lens under the hovered icon	Стекло вздувается линзой под значком
+Size and shape	Размер и форма
+Scale of the dock and its popups	Масштаб дока и его окон
+Corner style	Форма углов
+Pill	Пилюля
+Rounded	Скруглённые
+Square	Прямые
+Shadow	Тень
+A soft shadow around the dock	Мягкая тень вокруг дока
+Icon size	Размер значков
+Tile height	Высота плиток
+Clock, CPU, RAM and volume tiles	Плитки часов, ЦП, ОЗУ и громкости
+Spacing	Интервал
+Gap between items	Промежуток между элементами
+Padding	Отступ
+Between the glass edge and the items	Между краем стекла и элементами
+Start button width	Ширина кнопки «Пуск»
+Shows "Start" when wide	Показывает «Пуск», если широкая
+Position	Положение
+Edge gap	Отступ от края
+Distance from the screen edge	Расстояние от края экрана
+Full width	Во всю ширину
+Spans the whole screen like a taskbar	Занимает весь экран, как панель задач
+Horizontal offset	Сдвиг по горизонтали
+Left (-) or right (+) of centre	Влево (-) или вправо (+) от центра
+Icons	Значки
+Magnification	Увеличение
+Window indicator	Индикатор окон
+How open windows are shown	Как показывать открытые окна
+Dots	Точки
+Number	Число
+None	Нет
+Dock	Док
+Popups	Всплывающие окна
+When the Start menu and cards open	При открытии меню «Пуск» и карточек
+Rise	Подъём
+Spring	Пружина
+Zoom	Масштаб
+Fade	Затухание
+Off	Выкл.
+Hovering a tile	При наведении на плитку
+Lift	Подъём
+Glow	Свечение
+Bounce	Отскок
+None of the ones below run when off	Если выключено, анимации ниже не работают
+Duration	Длительность
+Opening	Открытие
+Closing	Закрытие
+Shrink	Сжатие
+Fall	Падение
+Minimizing	Сворачивание
+Flies into its dock icon	Улетает в свой значок дока
+Genie	Джинн
+Scale	Масштаб
+Maximizing	Развёртывание
+Smooth	Плавно
+Dragging	Перетаскивание
+Wobbly	Колыхание
+Jelly	Желе
+Elastic	Упругость
+Clicks and wheel	Щелчки и колесо
+Click on the active app	Щелчок по активному приложению
+Minimize	Свернуть
+Nothing	Ничего
+Middle click	Средняя кнопка
+New window	Новое окно
+Close	Закрыть
+Scroll to cycle windows	Переключать окна колесом
+The wheel over an icon steps through the app's windows	Колесо над значком перебирает окна приложения
+Scroll to change an app's volume	Менять громкость приложения колесом
+The wheel over an icon turns only that app up or down; with Ctrl when the one above is on	Колесо над значком меняет громкость только этого приложения; с Ctrl, если включён пункт выше
+Live info	Живая информация
+The dock widens for a moment on a notification, a new song, USB, charging, internet and Caps Lock	Док ненадолго расширяется при уведомлении, новой песне, USB, зарядке, интернете и Caps Lock
+Windows key	Клавиша Windows
+Pressed alone	Нажатие без других клавиш
+Shortcuts such as Win+E stay the same	Сочетания вроде Win+E не меняются
+Windows Start	Пуск Windows
+Task view	Представление задач
+Open an app	Открыть приложение
+None chosen yet	Пока не выбрано
+App to open	Какое приложение открыть
+Choose…	Выбрать…
+Also works in games	Работает и в играх
+When off, the Windows key alone does nothing over a fullscreen game	Если выключено, одна клавиша Windows ничего не делает в полноэкранной игре
+Group windows	Группировать окна
+When off every window gets its own icon	Если выключено, у каждого окна свой значок
+Window previews	Эскизы окон
+When hovering an icon	При наведении на значок
+Preview delay	Задержка эскиза
+Hiding	Скрытие
+Comes back when the pointer reaches the edge	Возвращается, когда указатель у края
+Auto-hide delay	Задержка скрытия
+The tiles on the right of the dock. Drag the dots on the left to reorder.	Плитки справа в доке. Чтобы изменить порядок, перетащите точки слева.
+Look	Вид
+Group tiles	Группировать плитки
+Neighbouring tiles of a kind share one piece of glass	Соседние плитки одного вида делят одно стекло
+Level bars	Полосы уровня
+For CPU, RAM and GPU; the last minute's graph when off	Для ЦП, ОЗУ и GPU; если выключено, график последней минуты
+Editing	Правка
+Hide the pencil button	Скрыть кнопку-карандаш
+Shown only while the pointer is on the dock	Видна, только пока указатель на доке
+City	Город
+Only this name is sent to open-meteo.com; nothing when empty	На open-meteo.com отправляется только это имя; если пусто, ничего
+E.g. London	Например, Москва
+GIF / video / photo	GIF / видео / фото
+Show left of Start	Показывать слева от «Пуска»
+A GIF, a silent video (20 seconds at most) or a photo	GIF, видео без звука (не более 20 секунд) или фото
+Height; a taller one makes the dock taller	Высота; чем больше, тем выше док
+Remove black background	Убрать чёрный фон
+Off: the picture is shown as it is	Выкл.: картинка показывается как есть
+Library	Библиотека
+What you add is kept by the app, even if you delete the original	Добавленное хранится в приложении, даже если удалить оригинал
+Add…	Добавить…
+The library is empty	Библиотека пуста
+In use	Используется
+Edit	Изменить
+Use	Использовать
+When clicking the clock	По щелчку на часах
+When clicking CPU / RAM	По щелчку на ЦП / ОЗУ
+24-hour clock	24-часовой формат
+AM / PM when off	AM / PM, если выключено
+Show seconds	Показывать секунды
+Show date	Показывать дату
+Show weekday	Показывать день недели
+Date format	Формат даты
+3 Dec	3 дек
+Weekday	День недели
+Running	Работает
+Not running	Не работает
+The dock starts when you sign in	Док запускается при входе в систему
+Background work pauses while a fullscreen app or game is in front	Фоновая работа приостанавливается, пока впереди полноэкранное приложение или игра
+In place of Windows	Вместо Windows
+Own Start menu	Своё меню «Пуск»
+The Start button opens the dock's menu instead of Windows' own	Кнопка «Пуск» открывает меню дока, а не Windows
+Own notification area	Своя область уведомлений
+The dock hosts the tray icons; when off it reads Windows' own	Значки уведомлений держит док; если выключено, он читает значки Windows
+Screen and sound	Экран и звук
+Reserve space for windows	Оставлять место для окон
+Maximized windows stop above the dock	Развёрнутые окна заканчиваются над доком
+Works with the taskbar hidden and auto-hide off	Работает при скрытой панели задач и без автоскрытия
+Show in screenshots	Показывать на снимках экрана
+When off the dock is left out of screenshots and recordings	Если выключено, дока нет на снимках и записях экрана
+Beep when volume changes	Сигнал при изменении громкости
+Language	Язык
+Display language	Язык интерфейса
+Music effects	Музыкальные эффекты
+Waves, circling lights and a cover pulsing to the beat	Волны, кружащие огни и обложка, пульсирующая в такт
+Lyrics	Текст песни
+Flow with the song under the player; its title and artist are looked up on lrclib.net and music.163.com (NetEase)	Идёт вместе с песней под плеером; название и исполнитель ищутся на lrclib.net и music.163.com (NetEase)
+Detach the music player	Отсоединить музыкальный плеер
+Becomes its own window you can move anywhere	Станет отдельным окном, которое можно двигать
+Record screen time	Записывать экранное время
+Adds the screen time tile to the dock; nothing is recorded when off	Добавляет в док плитку экранного времени; если выключено, ничего не записывается
+Settings file	Файл параметров
+Export	Экспорт
+Saved:	Сохранено:
+Could not save:	Не удалось сохранить:
+Import	Импорт
+Not a settings file:	Это не файл параметров:
+Loaded:	Загружено:
+Could not read:	Не удалось прочитать:
+GIF, video, photo	GIF, видео, фото
+Find a setting	Найти параметр
+Search results	Результаты поиска
+Reset to defaults	Сбросить по умолчанию
+No matching settings	Подходящих параметров нет
+Apps on the dock	Приложения в доке
+Hidden pins are not shown on the dock; Windows taskbar pins can only be hidden.	Скрытые значки не показываются в доке; закреплённые на панели задач Windows можно только скрыть.
+No pinned apps	Нет закреплённых приложений
+Added to the dock by you	Добавлено в док вами
+From the Windows taskbar	С панели задач Windows
+Unpin	Открепить
+No tray icons pinned to the dock	В доке нет закреплённых значков уведомлений
+Reset pins	Сбросить закреплённые
+The dock shows only the Windows taskbar pins	Док показывает только закреплённое на панели задач Windows
+Sure? Click again	Точно? Щёлкните ещё раз
+No data for this day. Recorded while the screen time tile is on.	За этот день нет данных. Запись идёт, пока включена плитка экранного времени.
+Dock tile	Плитка дока
+Player	Плеер
+At its default place: top right of the screen	На обычном месте: справа вверху экрана
+Detached player position	Положение отсоединённого плеера
+Search apps, settings and files	Поиск приложений, параметров и файлов
+Change account settings	Изменить параметры учётной записи
+All apps	Все приложения
+Recommended	Рекомендуем
+Cats	Кошки
+Wind	Ветер
+C: free	C: свободно
+Uptime	Время работы
+Top memory users	Больше всего памяти
+Timer	Таймер
+Pause	Пауза
+Resume	Продолжить
+Start with these minutes	Запустить на столько минут
+Stopwatch	Секундомер
+Stop	Стоп
+Background apps	Фоновые приложения
+No background apps	Нет фоновых приложений
+Open	Открыть
+Quit	Выйти
+Asks the app to quit	Просит приложение закрыться
+More…	Ещё…
+Unpin from the dock	Открепить от дока
+Pin to the dock	Закрепить в доке
+The drive is no longer connected	Накопитель больше не подключён
+The drive is in use: close its open files	Накопитель занят: закройте открытые файлы
+Removable drives	Съёмные накопители
+No drives connected	Накопители не подключены
+USB drive	USB-накопитель
+free	свободно
+Eject	Извлечь
+Ejecting…	Извлечение…
+Safe to remove	Можно отключить
+Partly cloudy	Переменная облачность
+Cloudy	Облачно
+Fog	Туман
+Rain	Дождь
+Snow	Снег
+Storm	Гроза
+Feels like	Ощущается как
+Humidity	Влажность
+January	Январь
+February	Февраль
+March	Март
+April	Апрель
+June	Июнь
+July	Июль
+August	Август
+September	Сентябрь
+October	Октябрь
+November	Ноябрь
+December	Декабрь
+Install	Установить
+Update	Обновить
+Installing…	Установка…
+LiqWin is ready	LiqWin готов
+Uninstall LiqWin?	Удалить LiqWin?
+Uninstall	Удалить LiqWin
+Uninstalling…	Удаление…
+LiqWin is uninstalled	LiqWin удалён
+Setup could not finish	Не удалось завершить установку
+Windows will ask for administrator rights	Windows запросит права администратора
+Your settings and pictures are kept	Ваши параметры и картинки сохранятся
+Try again	Повторить попытку
+Free	Свободно
+Original	Оригинал
+Clear glass	Прозрачное стекло
+window	окно
+new notification	новое уведомление
+app	приложение
+Minimal	Минимализм
+Gamer RGB	Игровой RGB
+Dark acrylic	Тёмный акрил
+km/h	км/ч
+Start button	Кнопка «Пуск»
+Picture on the button	Картинка на кнопке
+The Windows button at the start of the dock	Кнопка Windows в начале дока
+Built in	Встроенная
+Photo	Фото
+Button colour	Цвет кнопки
+This picture cannot be read, choose another	Не удалось прочитать картинку, выберите другую
+The square in its middle is shown	Показан квадрат из середины
+Photo on the button	Фото на кнопке
+Click animation	Анимация нажатия
+Plays for the Windows key too	И при нажатии клавиши Windows
+Burst	Взрыв
+Spin	Вращение
+Hop	Прыжок

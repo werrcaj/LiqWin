@@ -1,0 +1,744 @@
+//! Windows-taskbar details the dock was missing: attention flashing (shell hook), Win+1..9 hotkeys,
+//! glass tooltips above the dock, run-as-admin and files dropped on an app icon.
+//!
+//! Own Start menu (`own_start`): the same low-level keyboard hook turns a lone Win press-and-release
+//! (and Ctrl+Esc) into a request for the dock's Start popup, and keeps Windows' Start from opening.
+//!
+//! One hidden window on its own thread owns the shell hook and the hotkeys. Explorer normally owns
+//! Win+digit (it handles them even with its taskbar hidden), so `RegisterHotKey` may fail; then a
+//! low-level keyboard hook swallows Win+digit instead. If both fail nothing happens (no crash).
+
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use eframe::egui::{self, Color32, FontId, RichText, Vec2};
+use windows::core::{w, PCWSTR};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, SYSTEMTIME, WPARAM};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+use windows::Win32::UI::Input::KeyboardAndMouse::*;
+use windows::Win32::UI::Shell::ShellExecuteW;
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+use crate::i18n::l;
+use crate::popup::{self, Theme};
+
+/// Windows with a pending flash request (until activated).
+static FLASHING: Mutex<Vec<isize>> = Mutex::new(Vec::new());
+/// A window started flashing: the main loop reveals an auto-hidden dock once.
+static REVEAL: AtomicBool = AtomicBool::new(false);
+/// Pressed Win+digit: (1..=9, with Shift = new instance).
+static KEYS: Mutex<Vec<(u8, bool)>> = Mutex::new(Vec::new());
+/// Hardware volume keys (0xAF up, 0xAE down, 0xAD mute) pressed: the hook swallows them, the main
+/// loop changes the volume and shows the dock's own volume popup instead of Windows' short-lived one.
+static VOLUME_KEYS: Mutex<Vec<u32>> = Mutex::new(Vec::new());
+/// When the oldest volume key still in `VOLUME_KEYS` was queued (GetTickCount64 ms, 0 = none).
+/// The UI takes them every frame; keys left there longer mean a frozen UI thread, and the hook
+/// then lets Windows have them rather than eat them.
+static VOLUME_PENDING: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+const VOLUME_STUCK_MS: u64 = 1000;
+/// The dock can change the volume (quick.rs found the default output). Off: Windows handles the keys.
+static VOLUME_OK: AtomicBool = AtomicBool::new(true);
+/// The hook handles the lone Win key and Ctrl+Esc (`Config::takes_win_key`).
+static OWN_START: AtomicBool = AtomicBool::new(false);
+/// A lone Win press / Ctrl+Esc happened: the main loop toggles the Start popup.
+static START: AtomicBool = AtomicBool::new(false);
+/// RegisterHotKey failed: the hook also swallows Win+digit.
+static DIGITS_VIA_HOOK: AtomicBool = AtomicBool::new(false);
+/// `dwExtraInfo` of our own injected mask key, so the lone-Win detector ignores it.
+pub(crate) const OWN_INPUT: usize = 0x4C47_5357;
+static SHELL_MSG: AtomicU32 = AtomicU32::new(0);
+static CTX: OnceLock<egui::Context> = OnceLock::new();
+
+pub fn start(ctx: &egui::Context) {
+    let _ = CTX.set(ctx.clone());
+    let _ = std::thread::Builder::new().name("details".into()).spawn(thread_main);
+}
+
+fn wake() {
+    if let Some(c) = CTX.get() {
+        c.request_repaint();
+    }
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+pub fn flashing(h: HWND) -> bool {
+    lock(&FLASHING).contains(&(h.0 as isize))
+}
+
+/// Forget flashing windows that are gone.
+pub fn prune(alive: &[HWND]) {
+    lock(&FLASHING).retain(|h| alive.iter().any(|a| a.0 as isize == *h));
+}
+
+pub fn take_reveal() -> bool {
+    REVEAL.swap(false, Ordering::Relaxed)
+}
+
+/// `win_key_games`: the lone Win key also works over a fullscreen app.
+pub static WIN_IN_GAMES: AtomicBool = AtomicBool::new(true);
+
+/// A lone Win press / Ctrl+Esc: told to the main loop, unless a game is to be left alone.
+fn lone_win() {
+    if WIN_IN_GAMES.load(Ordering::Relaxed) || !crate::FS_HIDDEN.load(Ordering::Relaxed) {
+        START.store(true, Ordering::Relaxed);
+        wake();
+    }
+}
+
+pub fn set_take_win(on: bool) {
+    OWN_START.store(on, Ordering::Relaxed);
+}
+
+/// A lone Win press or Ctrl+Esc since the last call.
+pub fn take_start() -> bool {
+    START.swap(false, Ordering::Relaxed)
+}
+
+/// What the hook does with a key while our Start owns the Win key.
+#[derive(Debug, PartialEq, Eq)]
+enum WinAct {
+    /// Let Windows have it.
+    Pass,
+    /// A lone Win press ended: open our Start (and swallow the release).
+    Open,
+    /// A key pressed while the swallowed Win is held: give Windows the Win press, then this key,
+    /// so Win+E and friends keep working.
+    Replay,
+    /// Win+T / Win+B / Win+digit: the dock's own shortcuts.
+    Dock,
+}
+
+/// The Win key is swallowed when it goes down alone: Windows 11 opens its own Start on the
+/// release whatever is injected in between, so it must never see a lone press. A combination
+/// replays the press first. Pure state, tested below.
+#[derive(Debug, Default)]
+struct WinKey {
+    /// The Win key held down (swallowed so far).
+    held: Option<u32>,
+    /// Windows was given the press (a combination): the rest goes through as usual.
+    replayed: bool,
+    /// A dock shortcut used the press: its release does not open Start.
+    used: bool,
+}
+
+impl WinKey {
+    /// Windows sees every Win press (its shortcuts work untouched); a lone press's release is
+    /// swallowed and replaced by Ctrl tap + release (`Open`), so Windows saw "a key in between" and
+    /// keeps its Start closed. (Replaying a swallowed press broke Win+R into Windows' search.)
+    fn key(&mut self, vk: u32, pressed: bool, others_held: bool) -> WinAct {
+        let is_win = vk == 0x5B || vk == 0x5C;
+        match self.held {
+            None if is_win && pressed => {
+                *self = WinKey { held: Some(vk), replayed: others_held, used: false };
+                WinAct::Pass
+            }
+            None => WinAct::Pass,
+            Some(h) if is_win && vk == h && pressed => WinAct::Pass,
+            Some(h) if is_win && vk == h => {
+                let act = if self.replayed { WinAct::Pass } else if self.used { WinAct::Replay } else { WinAct::Open };
+                *self = WinKey::default();
+                act
+            }
+            Some(_) if self.replayed || !pressed => WinAct::Pass,
+            Some(_) if matches!(vk, 0x54 | 0x42 | 0x31..=0x39) => {
+                self.used = true;
+                WinAct::Dock
+            }
+            Some(_) => {
+                self.replayed = true;
+                WinAct::Pass
+            }
+        }
+    }
+}
+
+static WIN: Mutex<WinKey> = Mutex::new(WinKey { held: None, replayed: false, used: false });
+
+/// Windows never calls our low-level hook for keys going to our own windows, so while one of
+/// them (our Start) is in front, the UI thread's own keyboard hook does the lone-Win trick: a
+/// Ctrl tap right after the Win press (Windows' Start stays shut), our Start toggled on its release.
+pub fn hook_own_thread() {
+    unsafe {
+        let tid = windows::Win32::System::Threading::GetCurrentThreadId();
+        let _ = SetWindowsHookExW(WH_KEYBOARD, Some(thread_kb), None, tid);
+    }
+}
+
+/// A Win press is pending on the UI thread with nothing else in between.
+static OWN_LONE: AtomicBool = AtomicBool::new(false);
+
+unsafe extern "system" fn thread_kb(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    if code == 0 as i32 && OWN_START.load(Ordering::Relaxed) {
+        let vk = wp.0 as u32;
+        let up = lp.0 as u32 & 0x8000_0000 != 0;
+        let repeat = lp.0 as u32 & 0x4000_0000 != 0;
+        let is_win = vk == 0x5B || vk == 0x5C;
+        if is_win && !up && !repeat {
+            let others = unsafe { GetAsyncKeyState(0x11) < 0 || GetAsyncKeyState(0x12) < 0 || GetAsyncKeyState(0x10) < 0 };
+            OWN_LONE.store(!others, Ordering::Relaxed);
+            if !others {
+                unsafe {
+                    keybd_event(0x11, 0, KEYBD_EVENT_FLAGS(0), OWN_INPUT);
+                    keybd_event(0x11, 0, KEYEVENTF_KEYUP, OWN_INPUT);
+                }
+            }
+        } else if is_win && up {
+            if OWN_LONE.swap(false, Ordering::Relaxed) {
+                lone_win();
+            }
+        } else if !up && vk != 0x11 && vk != 0xA2 && vk != 0xA3 {
+            OWN_LONE.store(false, Ordering::Relaxed);
+        }
+    }
+    unsafe { CallNextHookEx(None, code, wp, lp) }
+}
+
+/// Keyboard navigation of the dock (Win+T / Win+B, then arrows / Enter / Esc), like the taskbar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Nav {
+    /// Win+T: focus the app buttons (again: next button).
+    FocusApps,
+    /// Win+B: the notification area (hidden icons).
+    Tray,
+    Left,
+    Right,
+    Home,
+    End,
+    Enter,
+    /// Shift+Enter: a new instance.
+    ShiftEnter,
+    /// Leave navigation (Esc, or any other key).
+    Exit,
+}
+
+static NAV: Mutex<Vec<Nav>> = Mutex::new(Vec::new());
+static NAV_MODE: AtomicBool = AtomicBool::new(false);
+/// When keyboard navigation was last used (GetTickCount64 ms): it ends by itself after a pause,
+/// so a forgotten Win+T never keeps Space / arrows / Enter from the app in front (a video).
+static NAV_AT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+const NAV_IDLE_MS: u64 = 6000;
+
+fn now_ms() -> u64 {
+    unsafe { windows::Win32::System::SystemInformation::GetTickCount64() }
+}
+
+/// Keyboard navigation of the dock is on.
+pub fn nav_mode() -> bool {
+    NAV_MODE.load(Ordering::Relaxed)
+}
+
+pub fn take_nav() -> Vec<Nav> {
+    std::mem::take(&mut *lock(&NAV))
+}
+
+/// While on, arrows / Home / End / Enter / Esc go to the dock instead of the focused app.
+pub fn set_nav_mode(on: bool) {
+    NAV_MODE.store(on, Ordering::Relaxed);
+    NAV_AT.store(now_ms(), Ordering::Relaxed);
+}
+
+/// Ask the dock to slide back in (auto-hide), e.g. for keyboard navigation.
+pub fn request_reveal() {
+    REVEAL.store(true, Ordering::Relaxed);
+}
+
+/// Screen rect (px) of each window's dock button, for the minimise animation.
+static MIN_RECTS: Mutex<Vec<(isize, RECT)>> = Mutex::new(Vec::new());
+
+/// "LiqWin_GetMinRect" (lgw_hook.dll's question), registered by the details thread.
+static GETMIN_MSG: AtomicU32 = AtomicU32::new(0);
+/// Explorer taskbar window lgw_hook.dll was last loaded behind (Explorer restarts: load again).
+static HOOKED_TRAY: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+/// A rect as four i16 (left, top, right, bottom, low to high): the reply lgw_hook.dll unpacks.
+fn pack_rect(r: RECT) -> isize {
+    let p = |v: i32, i: u32| ((v as i16 as u16) as u64) << (16 * i);
+    (p(r.left, 0) | p(r.top, 1) | p(r.right, 2) | p(r.bottom, 3)) as isize
+}
+
+/// Load the hook DLL (next to the exe) into Explorer so that Windows' own minimize animation lands
+/// on the dock: only Explorer may answer where windows minimize to, and the DLL makes its taskman
+/// window ask the dock. Only that window's thread is hooked, poked once with WM_NULL (the hook runs
+/// there and takes over that one window), then unhooked; the DLL pins itself. Once per Explorer
+/// instance; cheap to call often.
+///
+/// Off unless the file `hook_on` is in the config folder: code inside Explorer is not worth the risk
+/// for this alone (`minanim` flies windows into the dock without it).
+///
+/// Safety net: if Explorer restarts within 90 s of an injection, the injection is taken to have
+/// crashed it and is never done again (marker file `hook_off` in the config folder; delete it to
+/// retry).
+pub fn hook_explorer_min_rects() {
+    use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    static INJECTED_AT: Mutex<Option<Instant>> = Mutex::new(None);
+    let Some(tray) = crate::shell::explorer_tray() else { return };
+    if HOOKED_TRAY.load(Ordering::Relaxed) == tray.0 as isize {
+        return;
+    }
+    HOOKED_TRAY.store(tray.0 as isize, Ordering::Relaxed);
+    let dir = PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join("LiqWin");
+    if !dir.join("hook_on").exists() {
+        return;
+    }
+    let off = dir.join("hook_off");
+    if lock(&INJECTED_AT).is_some_and(|t| t.elapsed() < Duration::from_secs(90)) {
+        let _ = std::fs::write(&off, "Explorer restarted right after the minimize hook was loaded\n");
+        crate::life_log("explorer restarted soon after the minimize hook: hook switched off");
+    }
+    if off.exists() {
+        return;
+    }
+    let Some(dll) = std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join(HOOK_DLL))).filter(|p| p.exists()) else { return };
+    unsafe {
+        let Some(taskman) = get_taskman() else { return };
+        let mut pid = 0;
+        let tid = GetWindowThreadProcessId(taskman, Some(&mut pid));
+        let mut tray_pid = 0;
+        GetWindowThreadProcessId(tray, Some(&mut tray_pid));
+        if pid != tray_pid {
+            return; // not Explorer's
+        }
+        let path = wide(&dll.to_string_lossy());
+        let Ok(module) = LoadLibraryW(PCWSTR(path.as_ptr())) else { return };
+        let Some(proc) = GetProcAddress(module, windows::core::s!("CallWndHook")) else { return };
+        let proc: HookProcFn = std::mem::transmute(proc);
+        let Ok(hook) = SetWindowsHookExW(WH_CALLWNDPROC, Some(proc), Some(module.into()), tid) else { return };
+        *lock(&INJECTED_AT) = Some(Instant::now());
+        let _ = SendMessageTimeoutW(taskman, WM_NULL, WPARAM(0), LPARAM(0), SMTO_ABORTIFHUNG, 2000, None);
+        let _ = UnhookWindowsHookEx(hook);
+        crate::life_log("explorer: minimize animations ask the dock");
+    }
+}
+
+/// user32's undocumented GetTaskmanWindow: the window asked where windows minimize to.
+fn get_taskman() -> Option<HWND> {
+    unsafe {
+        let user32 = GetModuleHandleW(w!("user32.dll")).ok()?;
+        let f: unsafe extern "system" fn() -> HWND = std::mem::transmute(windows::Win32::System::LibraryLoader::GetProcAddress(user32, windows::core::s!("GetTaskmanWindow"))?);
+        Some(f()).filter(|h| !h.is_invalid())
+    }
+}
+
+/// The hook DLL's file name, versioned: a loaded one stays pinned in Explorer and locked, so a new
+/// build must load under a new name.
+const HOOK_DLL: &str = "lgw_hook3.dll";
+
+type HookProcFn = unsafe extern "system" fn(i32, WPARAM, LPARAM) -> LRESULT;
+
+/// Publish the dock buttons of the last frame: (window, button rect in screen px).
+pub fn set_min_rects(v: Vec<(isize, RECT)>) {
+    *lock(&MIN_RECTS) = v;
+}
+
+/// The dock button (screen px) of window `h`, if the dock shows it.
+pub fn min_rect_of(h: HWND) -> Option<RECT> {
+    lock(&MIN_RECTS).iter().find(|e| e.0 == h.0 as isize).map(|e| e.1)
+}
+
+fn push_nav(n: Nav) {
+    lock(&NAV).push(n);
+    wake();
+}
+
+pub fn take_volume_keys() -> Vec<u32> {
+    let mut keys = lock(&VOLUME_KEYS);
+    VOLUME_PENDING.store(0, Ordering::Relaxed);
+    std::mem::take(&mut *keys)
+}
+
+/// Whether the dock can change the volume itself (else the hook lets the keys through).
+pub fn set_volume_ok(ok: bool) {
+    VOLUME_OK.store(ok, Ordering::Relaxed);
+}
+
+/// Hand a swallowed volume key back to Windows (the dock could not change the volume).
+pub fn pass_volume_key(vk: u32) {
+    unsafe {
+        keybd_event(vk as u8, 0, KEYEVENTF_EXTENDEDKEY, OWN_INPUT);
+        keybd_event(vk as u8, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, OWN_INPUT);
+    }
+}
+
+/// The hook may swallow volume keys: the dock handles them and its UI thread takes them in time.
+fn volume_ui_alive() -> bool {
+    let pending = VOLUME_PENDING.load(Ordering::Relaxed);
+    VOLUME_OK.load(Ordering::Relaxed) && (pending == 0 || now_ms().saturating_sub(pending) < VOLUME_STUCK_MS)
+}
+
+pub fn take_keys() -> Vec<(u8, bool)> {
+    std::mem::take(&mut *lock(&KEYS))
+}
+
+fn push_key(n: u8, shift: bool) {
+    lock(&KEYS).push((n, shift));
+    wake();
+}
+
+unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    // lgw_hook.dll inside Explorer asks where window `wp` minimizes to: its dock button.
+    let ask = GETMIN_MSG.load(Ordering::Relaxed);
+    if m == ask && ask != 0 {
+        let found = lock(&MIN_RECTS).iter().find(|e| e.0 == wp.0 as isize).map(|e| e.1);
+        popup::dbg_log(&format!("hook asks {:#x} -> {found:?}", wp.0));
+        return LRESULT(found.map_or(0, pack_rect));
+    }
+    let shell = SHELL_MSG.load(Ordering::Relaxed);
+    if m == shell && shell != 0 {
+        let hw = lp.0;
+        match wp.0 as u32 {
+            // HSHELL_FLASH = HSHELL_REDRAW | HSHELL_HIGHBIT
+            0x8006 => {
+                let mut f = lock(&FLASHING);
+                if !f.contains(&hw) {
+                    f.push(hw);
+                }
+                REVEAL.store(true, Ordering::Relaxed);
+                wake();
+            }
+            // HSHELL_GETMINRECT: where a minimising window shrinks to. lParam is a SHELLHOOKINFO
+            // { hwnd, rc }; answer with the window's dock button so the animation lands there.
+            5 => {
+                #[repr(C)]
+                struct ShellHookInfo {
+                    hwnd: HWND,
+                    rc: RECT,
+                }
+                let info = lp.0 as *mut ShellHookInfo;
+                if !info.is_null() {
+                    let target = unsafe { (*info).hwnd.0 as isize };
+                    let found = lock(&MIN_RECTS).iter().find(|e| e.0 == target).map(|e| e.1);
+                    crate::popup::dbg_log(&format!("getminrect {target:#x} -> {found:?}"));
+                    if let Some(r) = found {
+                        unsafe { (*info).rc = r };
+                        return LRESULT(1);
+                    }
+                }
+            }
+            // HSHELL_WINDOWACTIVATED / HSHELL_RUDEAPPACTIVATED
+            4 | 0x8004 => {
+                lock(&FLASHING).retain(|x| *x != hw);
+                wake();
+            }
+            _ => {}
+        }
+        return LRESULT(0);
+    }
+    if m == WM_HOTKEY {
+        let id = wp.0 as u8;
+        push_key(id % 10, id >= 10);
+        return LRESULT(0);
+    }
+    unsafe { DefWindowProcW(h, m, wp, lp) }
+}
+
+/// Low-level keyboard hook: the lone Win key / Ctrl+Esc open our Start (`own_start`); Win+digit is
+/// swallowed here when Explorer owns the hotkeys.
+unsafe extern "system" fn ll_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    if code == 0 {
+        let k = unsafe { &*(lp.0 as *const KBDLLHOOKSTRUCT) };
+        let pressed = matches!(wp.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
+        let down = |vk: VIRTUAL_KEY| unsafe { GetAsyncKeyState(vk.0 as i32) } < 0;
+        let mask = |extra: usize| unsafe {
+            keybd_event(0xE8, 0, KEYBD_EVENT_FLAGS(0), extra);
+            keybd_event(0xE8, 0, KEYEVENTF_KEYUP, extra);
+        };
+        // Caps Lock (on its release, the new state is in): the dock shows it.
+        if k.vkCode == 0x14 && !pressed {
+            wake();
+        }
+        if matches!(k.vkCode, 0xAD..=0xAF) && k.dwExtraInfo != OWN_INPUT && volume_ui_alive() {
+            if pressed {
+                lock(&VOLUME_KEYS).push(k.vkCode);
+                let _ = VOLUME_PENDING.compare_exchange(0, now_ms(), Ordering::Relaxed, Ordering::Relaxed);
+                wake();
+            }
+            return LRESULT(1);
+        }
+        // The Caps Lock note shows at once, not with the dock's next idle frame.
+        if !pressed && k.vkCode == 0x14 {
+            wake();
+        }
+        // Also over a fullscreen game: the lone Win key opens our Start, not Windows'.
+        if OWN_START.load(Ordering::Relaxed) && k.dwExtraInfo != OWN_INPUT {
+            let others = down(VK_CONTROL) || down(VK_MENU) || down(VK_SHIFT);
+            // A Win release we never saw (UAC's secure desktop, a hook timeout) leaves `held` set,
+            // and plain T / B / digits would then be swallowed as dock shortcuts: the key is up for
+            // real, so start over. (Not on a Win release itself: that one ends the state anyway.)
+            // Guard dropped before the body: it locks WIN again (an `if let` scrutinee keeps it).
+            let stale = lock(&WIN).held;
+            if let Some(h) = stale {
+                if (pressed || !matches!(k.vkCode, 0x5B | 0x5C)) && unsafe { GetAsyncKeyState(h as i32) } >= 0 {
+                    *lock(&WIN) = WinKey::default();
+                }
+            }
+            let held = lock(&WIN).held;
+            let act = lock(&WIN).key(k.vkCode, pressed, others);
+            // Release of a Win press that must not open Windows' Start: a Ctrl tap, then the Win
+            // release, both marked as ours, in place of the real release.
+            let quiet_release = |vk: u32| unsafe {
+                keybd_event(0x11, 0, KEYBD_EVENT_FLAGS(0), OWN_INPUT);
+                keybd_event(0x11, 0, KEYEVENTF_KEYUP, OWN_INPUT);
+                keybd_event(vk as u8, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, OWN_INPUT);
+            };
+            match act {
+                WinAct::Pass => {}
+                WinAct::Open => {
+                    quiet_release(k.vkCode);
+                    lone_win();
+                    return LRESULT(1);
+                }
+                WinAct::Dock => {
+                    match k.vkCode {
+                        0x54 => push_nav(Nav::FocusApps),
+                        0x42 => push_nav(Nav::Tray),
+                        n => push_key((n - 0x30) as u8, down(VK_SHIFT)),
+                    }
+                    return LRESULT(1);
+                }
+                // Release after a dock shortcut (Win+T…): Windows saw no key in between either.
+                WinAct::Replay => {
+                    let _ = held;
+                    quiet_release(k.vkCode);
+                    return LRESULT(1);
+                }
+            }
+            if pressed && k.vkCode == VK_ESCAPE.0 as u32 && down(VK_CONTROL) && !down(VK_MENU) && !down(VK_SHIFT) && !down(VK_LWIN) && !down(VK_RWIN) {
+                lone_win();
+                return LRESULT(1);
+            }
+        }
+        let win = down(VK_LWIN) || down(VK_RWIN);
+        // Our own injected mask key carries OWN_INPUT; other synthetic input (tests, AutoHotkey)
+        // is treated like the keyboard.
+        let injected = k.dwExtraInfo == OWN_INPUT;
+        // Win+T / Win+B: Explorer's hidden taskbar would take them; the dock handles them instead.
+        if !injected && win && (k.vkCode == 0x54 || k.vkCode == 0x42) {
+            if pressed {
+                push_nav(if k.vkCode == 0x54 { Nav::FocusApps } else { Nav::Tray });
+                mask(OWN_INPUT);
+            }
+            return LRESULT(1);
+        }
+        // Idle too long: navigation is over, the key goes to the app.
+        if NAV_MODE.load(Ordering::Relaxed) && now_ms().saturating_sub(NAV_AT.load(Ordering::Relaxed)) > NAV_IDLE_MS {
+            NAV_MODE.store(false, Ordering::Relaxed);
+            push_nav(Nav::Exit);
+        }
+        if !injected && NAV_MODE.load(Ordering::Relaxed) && !win {
+            let nav = match k.vkCode {
+                0x25 | 0x26 => Some(Nav::Left),  // Left, Up
+                0x27 | 0x28 | 0x09 => Some(Nav::Right), // Right, Down, Tab
+                0x24 => Some(Nav::Home),
+                0x23 => Some(Nav::End),
+                0x0D | 0x20 => Some(if down(VK_SHIFT) { Nav::ShiftEnter } else { Nav::Enter }), // Enter, Space
+                0x1B => Some(Nav::Exit),
+                _ => None,
+            };
+            match nav {
+                Some(n) => {
+                    if pressed {
+                        NAV_AT.store(now_ms(), Ordering::Relaxed);
+                        push_nav(n);
+                    }
+                    return LRESULT(1);
+                }
+                // Modifiers alone keep the mode; any other key leaves it and goes to the app.
+                None if pressed && !matches!(k.vkCode, 0x10..=0x12 | 0xA0..=0xA5) => {
+                    NAV_MODE.store(false, Ordering::Relaxed);
+                    push_nav(Nav::Exit);
+                }
+                None => {}
+            }
+        }
+        if DIGITS_VIA_HOOK.load(Ordering::Relaxed) && wp.0 as u32 == WM_KEYDOWN && k.flags.0 & 0x10 == 0 && (0x31..=0x39).contains(&k.vkCode) && down(VK_LWIN) {
+            push_key((k.vkCode - 0x30) as u8, down(VK_SHIFT));
+            mask(0);
+            return LRESULT(1);
+        }
+    }
+    unsafe { CallNextHookEx(None, code, wp, lp) }
+}
+
+fn thread_main() {
+    unsafe {
+        let Ok(hi) = GetModuleHandleW(None) else { return };
+        let cls = w!("LiqWinDetails");
+        let wc = WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi.into(), lpszClassName: cls, ..Default::default() };
+        RegisterClassW(&wc);
+        let Ok(h) = CreateWindowExW(WS_EX_TOOLWINDOW, cls, w!(""), WS_POPUP, 0, 0, 0, 0, None, None, Some(hi.into()), None) else { return };
+        SHELL_MSG.store(RegisterWindowMessageW(w!("SHELLHOOK")), Ordering::Relaxed);
+        GETMIN_MSG.store(RegisterWindowMessageW(w!("LiqWin_GetMinRect")), Ordering::Relaxed);
+        // Explorer's process (higher integrity is not an issue: same user) may send it to us.
+        let _ = ChangeWindowMessageFilterEx(h, GETMIN_MSG.load(Ordering::Relaxed), MSGFLT_ALLOW, None);
+        let _ = RegisterShellHookWindow(h);
+        let mut failed = false;
+        for n in 1..=9u32 {
+            for (id, mods) in [(n, MOD_WIN | MOD_NOREPEAT), (10 + n, MOD_WIN | MOD_SHIFT | MOD_NOREPEAT)] {
+                failed |= RegisterHotKey(Some(h), id as i32, mods, 0x30 + n).is_err();
+            }
+        }
+        DIGITS_VIA_HOOK.store(failed, Ordering::Relaxed);
+        let _ = SetWindowsHookExW(WH_KEYBOARD_LL, Some(ll_proc), Some(hi.into()), 0);
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- launching
+
+fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(Some(0)).collect()
+}
+
+/// Start `target` elevated (Ctrl+Shift+click).
+pub fn run_as_admin(target: &str) {
+    let t = wide(target);
+    unsafe { ShellExecuteW(None, w!("runas"), PCWSTR(t.as_ptr()), None, None, SW_SHOWNORMAL) };
+}
+
+/// Open `files` with the app behind `app` (an exe, or a shortcut that is resolved). False if it has no exe.
+pub fn open_files_with(app: &Path, files: &[PathBuf]) -> bool {
+    let exe = if app.extension().is_some_and(|x| x.eq_ignore_ascii_case("lnk")) {
+        crate::shell::resolve_shortcut(app).map(PathBuf::from)
+    } else {
+        Some(app.to_path_buf())
+    };
+    let Some(exe) = exe.filter(|e| e.extension().is_some_and(|x| x.eq_ignore_ascii_case("exe")) && e.exists()) else { return false };
+    let args = files.iter().map(|f| format!("\"{}\"", f.display())).collect::<Vec<_>>().join(" ");
+    crate::elevate::open(&exe.to_string_lossy(), &args);
+    true
+}
+
+// ---------------------------------------------------------------- tooltips
+
+const TIP_DELAY: Duration = Duration::from_millis(500);
+
+/// Tooltip state: widgets `feed` it while hovered, `end` says when to show the glass popup.
+#[derive(Default)]
+pub struct Tip {
+    cand: Option<(egui::Id, f32)>,
+    since: Option<(egui::Id, Instant)>,
+    text: String,
+    /// Clicked tile: no tooltip until the pointer leaves it (it would sit over the menu or window
+    /// the click opened, e.g. a tray app's own right-click menu).
+    blocked: Option<egui::Id>,
+}
+
+impl Tip {
+    /// Start of a frame.
+    pub fn begin(&mut self) {
+        self.cand = None;
+    }
+
+    /// `r` is hovered: its tooltip is `text()` at screen x `x` (points).
+    pub fn feed(&mut self, r: &egui::Response, x: f32, text: impl FnOnce() -> String) {
+        if !r.hovered() {
+            if self.blocked == Some(r.id) {
+                self.blocked = None;
+            }
+            return;
+        }
+        if r.clicked() || r.secondary_clicked() || r.middle_clicked() || r.is_pointer_button_down_on() {
+            self.blocked = Some(r.id);
+        }
+        if self.blocked == Some(r.id) || r.dragged() {
+            return;
+        }
+        self.cand = Some((r.id, x));
+        self.text = text();
+        if self.since.as_ref().is_none_or(|s| s.0 != r.id) {
+            self.since = Some((r.id, Instant::now()));
+        }
+    }
+
+    /// End of a frame: the (text, x) to show, once hovered for `TIP_DELAY` and while no popup is open.
+    pub fn end(&mut self, ctx: &egui::Context, busy: bool) -> Option<(&str, f32)> {
+        let (id, x) = self.cand?;
+        if busy {
+            self.since = None;
+            return None;
+        }
+        let t = self.since.as_ref().filter(|s| s.0 == id).map_or(Duration::ZERO, |s| s.1.elapsed());
+        if t < TIP_DELAY {
+            ctx.request_repaint_after(TIP_DELAY - t);
+            return None;
+        }
+        Some((&self.text, x))
+    }
+}
+
+/// The tooltip as a small glass popup above the dock (egui's own tooltip would be clipped by the 60 pt window).
+pub fn show_tip(ctx: &egui::Context, text: &str, x: f32, dock: egui::Rect, theme: Theme) {
+    let font = FontId::proportional(12.5);
+    let p = ctx.layer_painter(egui::LayerId::background());
+    let wd = text.lines().map(|s| p.layout_no_wrap(s.into(), font.clone(), Color32::WHITE).size().x).fold(0.0, f32::max);
+    let lines = text.lines().count().max(1) as f32;
+    popup::show(ctx, "tip", x, dock, Vec2::new(wd.ceil() + 28.0, 24.0 + lines * 18.0), theme, |ui| {
+        ui.spacing_mut().item_spacing.y = 2.0;
+        for s in text.lines() {
+            ui.label(RichText::new(s).size(12.5));
+        }
+    });
+}
+
+/// "4 Aralık 2026 Perşembe" / "Thursday, 4 December 2026".
+pub fn full_date(st: &SYSTEMTIME) -> String {
+    crate::calendar::date_header(st.wYear as i32, st.wMonth as u32, st.wDay as u32)
+}
+
+/// "%80 · şarj oluyor" or "80%\n2 sa 10 dk kaldı".
+pub fn battery_tip(pct: u8, charging: bool) -> String {
+    let mut s = SYSTEM_POWER_STATUS::default();
+    let secs = unsafe { GetSystemPowerStatus(&mut s) }.ok().map(|_| s.BatteryLifeTime).filter(|t| *t != u32::MAX);
+    match (charging, secs) {
+        (true, _) => format!("{} · {}", crate::i18n::pct(pct as f32), l("şarj oluyor", "charging")),
+        (false, Some(t)) => format!("{}\n{}{} {}{} {}", crate::i18n::pct(pct as f32), t / 3600, l(" sa", " h"), t % 3600 / 60, l(" dk", " min"), l("kaldı", "remaining")),
+        (false, None) => crate::i18n::pct(pct as f32),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lone_win_only_when_nothing_in_between() {
+        let mut w = WinKey::default();
+        // Lone press: Windows sees the press; the release is replaced and opens ours.
+        assert_eq!(w.key(0x5B, true, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, true, false), WinAct::Pass); // auto-repeat
+        assert_eq!(w.key(0x5B, false, false), WinAct::Open);
+        // Win+E: all Windows'.
+        assert_eq!(w.key(0x5B, true, false), WinAct::Pass);
+        assert_eq!(w.key(0x45, true, false), WinAct::Pass);
+        assert_eq!(w.key(0x45, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, false, false), WinAct::Pass);
+        // Win+T: the dock's; the release is replaced (no Start), ours stays closed.
+        assert_eq!(w.key(0x5B, true, false), WinAct::Pass);
+        assert_eq!(w.key(0x54, true, false), WinAct::Dock);
+        assert_eq!(w.key(0x54, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, false, false), WinAct::Replay);
+        // Ctrl+Win: not ours.
+        assert_eq!(w.key(0x5B, true, true), WinAct::Pass);
+        assert_eq!(w.key(0x5B, false, false), WinAct::Pass);
+    }
+
+    #[test]
+    fn min_rect_packs_as_lgw_hook_unpacks() {
+        // Unpacking as hookdll/src/lib.rs does; negative coordinates (monitor left of the primary) too.
+        let r = RECT { left: -1920, top: 1382, right: -1880, bottom: 1422 };
+        let v = pack_rect(r) as usize;
+        let part = |i: u32| (v >> (16 * i)) as u16 as i16 as i32;
+        assert_eq!((part(0), part(1), part(2), part(3)), (-1920, 1382, -1880, 1422));
+        assert_ne!(v, 0);
+    }
+}

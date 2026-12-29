@@ -1,0 +1,24 @@
+[package]
+name = "lgw_setup"
+version = "0.1.0"
+edition = "2021"
+
+# One-file installer: carries the release dock and hook DLL. Build those first (see build.ps1).
+[dependencies]
+eframe = { version = "0.32", features = ["wgpu"] }
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+egui_kittest = { version = "0.32", features = ["wgpu"] }
+
+[workspace]
+
+# As in the dock: a window with round, see-through corners.
+[patch.crates-io]
+egui-wgpu = { path = "../vendor/egui-wgpu" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"

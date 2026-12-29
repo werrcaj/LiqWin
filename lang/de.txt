@@ -1,0 +1,620 @@
+Today	Heute
+Clipboard history	Zwischenablageverlauf
+Clear	Leeren
+Nothing copied yet	Noch nichts kopiert
+Text and images you copy show up here	Kopierte Texte und Bilder erscheinen hier
+Remove	Entfernen
+Virtual desktops	Virtuelle Desktops
+New desktop	Neuer Desktop
+Task View	Aktive Anwendungen
+charging	lädt
+ h	 Std.
+ min	 Min.
+remaining	verbleibend
+This file could not be opened	Diese Datei konnte nicht geöffnet werden
+Drop the changes?	Änderungen verwerfen?
+Cancel	Abbrechen
+Save and use	Speichern und verwenden
+Save as a copy	Als Kopie speichern
+Could not copy	Kopieren fehlgeschlagen
+Reset	Zurücksetzen
+Redo	Wiederholen
+Undo	Rückgängig
+Could not save	Speichern fehlgeschlagen
+Play / pause (space)	Wiedergabe / Pause (Leertaste)
+Loop	Schleife
+ (the longest)	 (Höchstlänge)
+In the dock	Im Dock
+Crop	Zuschneiden
+W	B
+H	H
+Automatic	Automatisch
+All	Alles
+Centre	Zentrieren
+Turn and mirror	Drehen und spiegeln
+Left	Links
+Right	Rechts
+Horizontal	Horizontal
+Vertical	Vertikal
+Size	Größe
+Height in the dock	Höhe im Dock
+Width	Breite
+Corner radius	Eckenradius
+Playback	Wiedergabe
+Speed	Tempo
+Forwards	Vorwärts
+Back and forth	Vor und zurück
+Colour	Farbe
+Brightness	Helligkeit
+Contrast	Kontrast
+Saturation	Sättigung
+Default	Standard
+Night	Nacht
+Ice	Eis
+Rose Quartz	Rosé
+Ocean	Ozean
+Forest	Wald
+Sunset	Abendrot
+Sun	So
+Mon	Mo
+Tue	Di
+Wed	Mi
+Thu	Do
+Fri	Fr
+Sat	Sa
+Sunday	Sonntag
+Monday	Montag
+Tuesday	Dienstag
+Wednesday	Mittwoch
+Thursday	Donnerstag
+Friday	Freitag
+Saturday	Samstag
+Mar	Mär
+May	Mai
+Oct	Okt
+Dec	Dez
+Search or open	Suchen oder öffnen
+Charging	Wird geladen
+Battery	Akku
+Muted	Stumm
+click: unmute	Klick: Ton an
+Volume · scroll	Lautstärke · Mausrad
+Volume	Lautstärke
+Settings	Einstellungen
+Appearance	Darstellung
+Glass	Glas
+Size and position	Größe und Position
+Behaviour	Verhalten
+Clock	Uhr
+Animations	Animationen
+Pinned apps	Angeheftete Apps
+Music player	Musikplayer
+Screen time	Bildschirmzeit
+About	Info
+Glass tint	Glastönung
+Dock size	Dockgröße
+Small	Klein
+Medium	Mittel
+Large	Groß
+Extra large	Sehr groß
+Magnify icons on hover	Symbole beim Zeigen vergrößern
+Dock position	Dockposition
+Bottom	Unten
+Top	Oben
+Automatically hide the dock	Dock automatisch ausblenden
+Show the dock on every monitor	Dock auf jedem Monitor anzeigen
+Liquid glass effect	Flüssigglas-Effekt
+Window animations	Fensteranimationen
+Hide the Windows taskbar	Windows-Taskleiste ausblenden
+The dock replaces the taskbar. It comes back when the dock closes.	Das Dock ersetzt die Taskleiste. Sie kommt zurück, wenn das Dock beendet wird.
+Quit the dock	Dock beenden
+Start the dock	Dock starten
+Items shown in the dock	Elemente im Dock
+Start with Windows	Mit Windows starten
+A floating glass dock for Windows.	Ein schwebendes Glas-Dock für Windows.
+Contains portions adapted from WinGlass (Ayoub-Yone), MIT License.	Enthält Teile aus WinGlass (Ayoub-Yone), MIT-Lizenz.
+Memory	Arbeitsspeicher
+Weather	Wetter
+Search	Suche
+Media	Medien
+Calendar	Kalender
+System monitor	Systemmonitor
+System tray	Infobereich
+Pinned tray icons	Angeheftete Infobereichsymbole
+Quick settings	Schnelleinstellungen
+Keyboard layout	Tastaturlayout
+Notifications	Benachrichtigungen
+Show desktop	Desktop anzeigen
+Eject USB	USB auswerfen
+Power menu	Ein/Aus-Menü
+Recent files	Zuletzt verwendete Dateien
+Back	Zurück
+Next	Weiter
+Get started	Los geht's
+Welcome to LiqWin	Willkommen bei LiqWin
+Select your language	Sprache auswählen
+Pick your glass tint	Glastönung auswählen
+The dock and its popups use this tint	Das Dock und seine Popups verwenden diesen Farbton
+Hide the Windows taskbar?	Windows-Taskleiste ausblenden?
+LiqWin can replace the taskbar. You can change this later in settings.	LiqWin kann die Taskleiste ersetzen. Das lässt sich später in den Einstellungen ändern.
+Yes, hide it	Ja, ausblenden
+No, keep it	Nein, behalten
+You're all set!	Alles bereit!
+Open settings any time by right-clicking the dock or with the LiqWin Settings shortcut on your desktop.	Die Einstellungen öffnest du jederzeit per Rechtsklick auf das Dock oder über die LiqWin Settings-Verknüpfung auf dem Desktop.
+Tasks	Aufgaben
+Recent	Zuletzt verwendet
+Frequent	Häufig
+Window layouts	Fensterlayouts
+Arrange your windows, type a name, save. One click brings them back.	Fenster anordnen, Namen eingeben, speichern. Ein Klick holt sie zurück.
+windows	Fenster
+Delete it? Click again	Löschen? Noch einmal klicken
+Delete	Löschen
+Name: Game, Work…	Name: Spiel, Arbeit…
+Replace	Ersetzen
+Save	Speichern
+Show lyrics	Songtext anzeigen
+Hide lyrics	Songtext ausblenden
+No lyrics found for this song	Kein Songtext zu diesem Titel gefunden
+Could not reach the lyrics server	Songtext-Server nicht erreichbar
+Looking for lyrics…	Songtext wird gesucht…
+Pinned	Angeheftet
+Unpin from taskbar	Von Taskleiste lösen
+Pin to taskbar	An Taskleiste anheften
+End task	Task beenden
+Close all windows	Alle Fenster schließen
+Close window	Fenster schließen
+USB drive connected	USB-Laufwerk verbunden
+On battery	Akkubetrieb
+Battery low	Akku fast leer
+Back online	Wieder online
+No internet	Kein Internet
+Detach: move it anywhere	Lösen: frei verschieben
+Back to the dock	Zurück ins Dock
+Done editing	Bearbeiten beendet
+Edit the dock: drag tiles, − hides one	Dock bearbeiten: Kacheln ziehen, − blendet eine aus
+Eject USB drive	USB-Laufwerk auswerfen
+Screen time today	Bildschirmzeit heute
+Power	Ein/Aus
+Time is up	Die Zeit ist um
+Caps Lock on	Feststelltaste an
+Caps Lock off	Feststelltaste aus
+GIF / video / photo: change it in Settings > Widgets	GIF / Video / Foto: ändern unter Einstellungen > Widgets
+Start	Start
+Transparency	Transparenz
+LiqWin settings	LiqWin-Einstellungen
+Window layouts…	Fensterlayouts…
+Task Manager	Task-Manager
+Restart the dock	Dock neu starten
+Exit the dock	Dock beenden
+Nothing playing	Keine Wiedergabe
+Playing media will show up here	Laufende Medien erscheinen hier
+No internet access	Kein Internetzugriff
+Not connected	Nicht verbunden
+now	jetzt
+min	Min.
+h	Std.
+d	T
+new notifications	neue Benachrichtigungen
+new	neu
+Windows notification settings	Windows-Benachrichtigungseinstellungen
+Clear all	Alle löschen
+Notifications can not be read	Benachrichtigungen können nicht gelesen werden
+Windows does not allow it	Windows erlaubt es nicht
+All caught up	Alles erledigt
+No new notifications	Keine neuen Benachrichtigungen
+Open the permission	Berechtigung öffnen
+Show less	Weniger anzeigen
+more	weitere
+Lock	Sperren
+Sleep	Energie sparen
+Sign out	Abmelden
+Restart	Neu starten
+Shut down	Herunterfahren
+click to confirm	zum Bestätigen klicken
+Minimized	Minimiert
+WLAN service is not running	WLAN-Dienst läuft nicht
+No Wi-Fi adapter	Kein WLAN-Adapter
+Could not read the network list	Netzwerkliste konnte nicht gelesen werden
+No saved profile	Kein gespeichertes Profil
+Could not connect	Verbindung fehlgeschlagen
+Display	Anzeige
+Built-in display	Integrierter Bildschirm
+System sounds	Systemsounds
+Mute / unmute	Ton aus / an
+Internet access	Internetzugriff
+Sound	Sound
+Output device	Ausgabegerät
+No output devices found	Keine Ausgabegeräte gefunden
+Master	Gesamt
+Sound output	Soundausgabe
+More sound settings	Weitere Soundeinstellungen
+Airplane mode	Flugzeugmodus
+Mobile hotspot	Mobiler Hotspot
+Night light	Nachtmodus
+Battery saver	Stromsparmodus
+Focus	Fokus
+Accessibility	Barrierefreiheit
+Power & battery	Netzbetrieb & Akku
+Wi-Fi is off	WLAN ist aus
+More Wi-Fi settings	Weitere WLAN-Einstellungen
+Location permission is needed to list networks	Zum Auflisten der Netzwerke ist die Standortberechtigung nötig
+Open location settings	Standorteinstellungen öffnen
+Searching for networks…	Netzwerke werden gesucht…
+Connected, no internet	Verbunden, kein Internet
+Connected	Verbunden
+Open folder	Ordner öffnen
+No recent files	Keine zuletzt verwendeten Dateien
+m	Min.
+No data yet	Noch keine Daten
+The apps you use today show up here	Heute verwendete Apps erscheinen hier
+Enter: copy	Eingabe: kopieren
+Open window	Fenster öffnen
+Press Enter again to confirm	Zum Bestätigen erneut Eingabe drücken
+Virtual desktop	Virtueller Desktop
+Open in browser	Im Browser öffnen
+Search the web	Im Web suchen
+Volume mixer	Lautstärkemixer
+Focus / Do not disturb	Fokus / Nicht stören
+Power & sleep	Netzbetrieb & Energiesparen
+Storage	Speicher
+Clipboard	Zwischenablage
+Bluetooth & devices	Bluetooth & Geräte
+Printers & scanners	Drucker & Scanner
+Mouse	Maus
+Typing	Eingabe
+AutoPlay	Automatische Wiedergabe
+Network & internet	Netzwerk & Internet
+Wi-Fi	WLAN
+Background	Hintergrund
+Colors	Farben
+Lock screen	Sperrbildschirm
+Themes	Designs
+Taskbar	Taskleiste
+Fonts	Schriftarten
+Installed apps	Installierte Apps
+Default apps	Standard-Apps
+Startup apps	Autostart-Apps
+Your info	Ihre Infos
+Sign-in options	Anmeldeoptionen
+Other users	Andere Benutzer
+Date & time	Datum & Uhrzeit
+Language & region	Sprache & Region
+Speech	Spracherkennung
+Game mode	Spielmodus
+Text size	Textgröße
+Color filters	Farbfilter
+Narrator	Sprachausgabe
+Privacy & security	Datenschutz & Sicherheit
+Location	Standort
+Microphone permissions	Mikrofonberechtigungen
+Camera permissions	Kameraberechtigungen
+Windows Security	Windows-Sicherheit
+Backup	Sicherung
+Recovery	Wiederherstellung
+Activation	Aktivierung
+Troubleshoot	Problembehandlung
+For developers	Für Entwickler
+Search apps and files	Apps und Dateien suchen
+Now playing and its controls	Aktuelle Wiedergabe und ihre Steuerung
+Processor load	Prozessorauslastung
+Memory in use	Belegter Arbeitsspeicher
+Graphics card load	Grafikkartenauslastung
+Battery level and charging	Akkustand und Laden
+Volume; change it with the wheel	Lautstärke; mit dem Mausrad ändern
+Wi-Fi, Bluetooth, brightness	WLAN, Bluetooth, Helligkeit
+Switch virtual desktops	Virtuelle Desktops wechseln
+Safely remove plugged-in drives	Angeschlossene Laufwerke sicher entfernen
+How long you used each app today	Wie lange du heute jede App genutzt hast
+Recently opened files	Kürzlich geöffnete Dateien
+Recently copied items	Kürzlich kopierte Elemente
+Lock, sleep, restart, shut down	Sperren, Energie sparen, neu starten, herunterfahren
+Hidden notification area icons	Ausgeblendete Infobereichsymbole
+Tray icons that always show	Infobereichsymbole, die immer sichtbar sind
+Temperature and sky; type your city below first	Temperatur und Himmel; gib zuerst unten deine Stadt ein
+Incoming notifications and how many are unread	Eingehende Benachrichtigungen und wie viele ungelesen sind
+Clock, timer and stopwatch	Uhr, Timer und Stoppuhr
+Click the corner to show the desktop	Klick in die Ecke zeigt den Desktop
+Ready-made looks	Fertige Looks
+Glass colour	Glasfarbe
+Colour from	Farbe aus
+The colour picked below	Die unten gewählte Farbe
+The wallpaper behind the dock	Das Hintergrundbild hinter dem Dock
+Light in Windows' light mode, your colour in dark mode	Hell im hellen Windows-Modus, deine Farbe im dunklen
+Light from 07:00 to 19:00, your colour at night	Hell von 07:00 bis 19:00, nachts deine Farbe
+My pick	Meine Wahl
+Wallpaper	Hintergrundbild
+Day/night	Tag/Nacht
+Picking one turns the wallpaper colour off	Eine Auswahl schaltet die Farbe aus dem Hintergrundbild aus
+A preset or your own colour	Eine Vorgabe oder deine eigene Farbe
+Custom	Eigene
+Album art colour while music plays	Coverfarbe während der Musikwiedergabe
+Back to the usual colour when it stops	Zurück zur üblichen Farbe, wenn sie endet
+Accent and text	Akzent und Text
+Accent colour	Akzentfarbe
+From the wallpaper, or the cover while music plays	Aus dem Hintergrundbild oder dem Cover während der Musik
+Windows' accent colour	Akzentfarbe von Windows
+Your own colour	Deine eigene Farbe
+Lively	Lebendig
+Custom accent	Eigener Akzent
+Click the colour to change it	Farbe anklicken, um sie zu ändern
+Text colour	Textfarbe
+The dock's text. Auto: whichever is readable on the glass	Der Text des Docks. Auto: was auf dem Glas lesbar ist
+Light	Hell
+Dark	Dunkel
+Live glass refracting the desktop; acrylic when off	Lebendes Glas, das den Desktop bricht; Acryl, wenn aus
+Tint opacity	Deckkraft der Tönung
+How strongly the tint colours the glass	Wie stark die Tönung das Glas färbt
+Blur strength	Unschärfe
+How frosted the glass is; 0 = perfectly clear glass	Wie matt das Glas ist; 0 = völlig klares Glas
+0% = solid colour, 50% = normal glass, 100% = fully clear; also on the dock's right-click menu	0 % = Volltonfarbe, 50 % = normales Glas, 100 % = ganz klar; auch im Rechtsklickmenü des Docks
+Gloss	Glanz
+Top reflection band and highlights; 300% = ultra glossy	Reflexband oben und Glanzlichter; 300 % = extrem glänzend
+Refraction	Lichtbrechung
+How far the rim bends the desktop	Wie weit der Rand den Desktop verzerrt
+Rim brightness	Randhelligkeit
+Specular highlight on the rim	Glanzlicht am Rand
+Chromatic aberration	Chromatische Aberration
+Red / blue prism split at the edge	Rot-Blau-Aufspaltung am Rand
+Thick glass	Dickes Glas
+The dock looks like a thick slab of glass with a wide bevel	Das Dock sieht aus wie eine dicke Glasplatte mit breiter Fase
+Calm bright colours	Helle Farben beruhigen
+Keeps text readable over colourful windows	Hält Text über bunten Fenstern lesbar
+Glass bulge	Glaswölbung
+The glass swells like a lens under the hovered icon	Das Glas wölbt sich unter dem Symbol wie eine Linse
+Size and shape	Größe und Form
+Scale of the dock and its popups	Skalierung des Docks und seiner Popups
+Corner style	Eckenstil
+Pill	Pille
+Rounded	Abgerundet
+Square	Eckig
+Shadow	Schatten
+A soft shadow around the dock	Ein weicher Schatten um das Dock
+Icon size	Symbolgröße
+Tile height	Kachelhöhe
+Clock, CPU, RAM and volume tiles	Kacheln für Uhr, CPU, RAM und Lautstärke
+Spacing	Abstand
+Gap between items	Lücke zwischen den Elementen
+Padding	Innenabstand
+Between the glass edge and the items	Zwischen Glasrand und Elementen
+Start button width	Breite der Startschaltfläche
+Shows "Start" when wide	Zeigt „Start“, wenn breit
+Position	Position
+Edge gap	Randabstand
+Distance from the screen edge	Abstand vom Bildschirmrand
+Full width	Volle Breite
+Spans the whole screen like a taskbar	Über den ganzen Bildschirm wie eine Taskleiste
+Horizontal offset	Horizontaler Versatz
+Left (-) or right (+) of centre	Links (-) oder rechts (+) der Mitte
+Icons	Symbole
+Magnification	Vergrößerung
+Window indicator	Fensteranzeige
+How open windows are shown	Wie offene Fenster angezeigt werden
+Dots	Punkte
+Number	Zahl
+None	Keine
+When the Start menu and cards open	Wenn Startmenü und Karten sich öffnen
+Rise	Aufsteigen
+Spring	Federn
+Zoom	Zoom
+Fade	Überblenden
+Off	Aus
+Hovering a tile	Beim Zeigen auf eine Kachel
+Lift	Anheben
+Glow	Leuchten
+Bounce	Hüpfen
+None of the ones below run when off	Wenn aus, läuft keine der folgenden
+Duration	Dauer
+Opening	Öffnen
+Closing	Schließen
+Shrink	Schrumpfen
+Fall	Fallen
+Minimizing	Minimieren
+Flies into its dock icon	Fliegt in sein Docksymbol
+Scale	Skalieren
+Maximizing	Maximieren
+Smooth	Sanft
+Dragging	Ziehen
+Wobbly	Wackelig
+Jelly	Gelee
+Elastic	Elastisch
+Clicks and wheel	Klicks und Mausrad
+Click on the active app	Klick auf die aktive App
+Minimize	Minimieren
+Nothing	Nichts
+Middle click	Mittelklick
+New window	Neues Fenster
+Close	Schließen
+Scroll to cycle windows	Mit dem Mausrad Fenster wechseln
+The wheel over an icon steps through the app's windows	Das Mausrad über einem Symbol wechselt durch die Fenster der App
+Scroll to change an app's volume	Mit dem Mausrad App-Lautstärke ändern
+The wheel over an icon turns only that app up or down; with Ctrl when the one above is on	Das Mausrad über einem Symbol regelt nur diese App; mit Strg, wenn die Option darüber an ist
+Live info	Live-Infos
+The dock widens for a moment on a notification, a new song, USB, charging, internet and Caps Lock	Das Dock wird bei Benachrichtigung, neuem Titel, USB, Laden, Internet und Feststelltaste kurz breiter
+Windows key	Windows-Taste
+Pressed alone	Allein gedrückt
+Shortcuts such as Win+E stay the same	Tastenkürzel wie Win+E bleiben gleich
+Windows Start	Windows-Start
+Task view	Aktive Anwendungen
+Open an app	App öffnen
+None chosen yet	Noch keine gewählt
+App to open	Zu öffnende App
+Choose…	Auswählen…
+Also works in games	Auch in Spielen
+When off, the Windows key alone does nothing over a fullscreen game	Wenn aus, bewirkt die Windows-Taste allein in Vollbildspielen nichts
+Group windows	Fenster gruppieren
+When off every window gets its own icon	Wenn aus, erhält jedes Fenster sein eigenes Symbol
+Window previews	Fenstervorschau
+When hovering an icon	Beim Zeigen auf ein Symbol
+Preview delay	Vorschauverzögerung
+Hiding	Ausblenden
+Comes back when the pointer reaches the edge	Kommt zurück, wenn der Zeiger den Rand erreicht
+Auto-hide delay	Verzögerung beim Ausblenden
+The tiles on the right of the dock. Drag the dots on the left to reorder.	Die Kacheln rechts im Dock. Zum Umordnen an den Punkten links ziehen.
+Look	Aussehen
+Group tiles	Kacheln gruppieren
+Neighbouring tiles of a kind share one piece of glass	Benachbarte Kacheln einer Art teilen sich ein Glas
+Level bars	Pegelbalken
+For CPU, RAM and GPU; the last minute's graph when off	Für CPU, RAM und GPU; wenn aus, das Diagramm der letzten Minute
+Editing	Bearbeiten
+Hide the pencil button	Stiftschaltfläche ausblenden
+Shown only while the pointer is on the dock	Nur sichtbar, solange der Zeiger auf dem Dock ist
+City	Ort
+Only this name is sent to open-meteo.com; nothing when empty	Nur dieser Name geht an open-meteo.com; nichts, wenn leer
+E.g. London	z. B. Berlin
+GIF / video / photo	GIF / Video / Foto
+Show left of Start	Links von Start anzeigen
+A GIF, a silent video (20 seconds at most) or a photo	Ein GIF, ein stummes Video (höchstens 20 Sekunden) oder ein Foto
+Height; a taller one makes the dock taller	Höhe; ein höheres macht das Dock höher
+Remove black background	Schwarzen Hintergrund entfernen
+Off: the picture is shown as it is	Aus: Das Bild wird unverändert gezeigt
+Library	Bibliothek
+What you add is kept by the app, even if you delete the original	Hinzugefügtes bleibt in der App, auch wenn du das Original löschst
+Add…	Hinzufügen…
+The library is empty	Die Bibliothek ist leer
+In use	In Verwendung
+Edit	Bearbeiten
+Use	Verwenden
+When clicking the clock	Beim Klick auf die Uhr
+When clicking CPU / RAM	Beim Klick auf CPU / RAM
+24-hour clock	24-Stunden-Format
+AM / PM when off	AM / PM, wenn aus
+Show seconds	Sekunden anzeigen
+Show date	Datum anzeigen
+Show weekday	Wochentag anzeigen
+Date format	Datumsformat
+3 Dec	3. Dez.
+Weekday	Wochentag
+Running	Läuft
+Not running	Läuft nicht
+The dock starts when you sign in	Das Dock startet bei der Anmeldung
+Background work pauses while a fullscreen app or game is in front	Hintergrundarbeit pausiert, solange eine Vollbild-App oder ein Spiel vorne ist
+In place of Windows	Statt Windows
+Own Start menu	Eigenes Startmenü
+The Start button opens the dock's menu instead of Windows' own	Die Startschaltfläche öffnet das Menü des Docks statt das von Windows
+Own notification area	Eigener Infobereich
+The dock hosts the tray icons; when off it reads Windows' own	Das Dock verwaltet die Infobereichsymbole; wenn aus, liest es die von Windows
+Screen and sound	Bildschirm und Ton
+Reserve space for windows	Platz für Fenster freihalten
+Maximized windows stop above the dock	Maximierte Fenster enden über dem Dock
+Works with the taskbar hidden and auto-hide off	Funktioniert bei ausgeblendeter Taskleiste und ohne automatisches Ausblenden
+Show in screenshots	In Screenshots anzeigen
+When off the dock is left out of screenshots and recordings	Wenn aus, fehlt das Dock in Screenshots und Aufnahmen
+Beep when volume changes	Signalton bei Lautstärkeänderung
+Language	Sprache
+Display language	Anzeigesprache
+Music effects	Musikeffekte
+Waves, circling lights and a cover pulsing to the beat	Wellen, kreisende Lichter und ein im Takt pulsierendes Cover
+Lyrics	Songtext
+Flow with the song under the player; its title and artist are looked up on lrclib.net and music.163.com (NetEase)	Läuft unter dem Player mit; Titel und Interpret werden auf lrclib.net und music.163.com (NetEase) gesucht
+Detach the music player	Musikplayer lösen
+Becomes its own window you can move anywhere	Wird ein eigenes, frei verschiebbares Fenster
+Record screen time	Bildschirmzeit erfassen
+Adds the screen time tile to the dock; nothing is recorded when off	Fügt dem Dock die Kachel Bildschirmzeit hinzu; wenn aus, wird nichts erfasst
+Settings file	Einstellungsdatei
+Export	Exportieren
+Saved:	Gespeichert:
+Could not save:	Speichern fehlgeschlagen:
+Import	Importieren
+Not a settings file:	Keine Einstellungsdatei:
+Loaded:	Geladen:
+Could not read:	Lesen fehlgeschlagen:
+GIF, video, photo	GIF, Video, Foto
+Find a setting	Einstellung suchen
+Search results	Suchergebnisse
+Reset to defaults	Auf Standard zurücksetzen
+No matching settings	Keine passenden Einstellungen
+Apps on the dock	Apps im Dock
+Hidden pins are not shown on the dock; Windows taskbar pins can only be hidden.	Ausgeblendete Apps erscheinen nicht im Dock; an die Windows-Taskleiste angeheftete lassen sich nur ausblenden.
+No pinned apps	Keine angehefteten Apps
+Added to the dock by you	Von dir zum Dock hinzugefügt
+From the Windows taskbar	Aus der Windows-Taskleiste
+Unpin	Lösen
+No tray icons pinned to the dock	Keine Infobereichsymbole am Dock angeheftet
+Reset pins	Angeheftete zurücksetzen
+The dock shows only the Windows taskbar pins	Das Dock zeigt nur die an die Windows-Taskleiste angehefteten Apps
+Sure? Click again	Sicher? Noch einmal klicken
+No data for this day. Recorded while the screen time tile is on.	Keine Daten für diesen Tag. Erfasst wird, solange die Kachel Bildschirmzeit an ist.
+Dock tile	Dock-Kachel
+At its default place: top right of the screen	Am Standardplatz: oben rechts am Bildschirm
+Detached player position	Position des gelösten Players
+Search apps, settings and files	Apps, Einstellungen und Dateien suchen
+Change account settings	Kontoeinstellungen ändern
+All apps	Alle Apps
+Recommended	Empfohlen
+Cats	Katzen
+Wind	Wind
+C: free	C: frei
+Uptime	Betriebszeit
+Top memory users	Größte Speichernutzer
+Pause	Pause
+Resume	Fortsetzen
+Start with these minutes	Mit diesen Minuten starten
+Stopwatch	Stoppuhr
+Stop	Stopp
+Background apps	Hintergrund-Apps
+No background apps	Keine Hintergrund-Apps
+Open	Öffnen
+Quit	Beenden
+Asks the app to quit	Bittet die App, sich zu beenden
+More…	Mehr…
+Unpin from the dock	Vom Dock lösen
+Pin to the dock	An das Dock anheften
+The drive is no longer connected	Das Laufwerk ist nicht mehr verbunden
+The drive is in use: close its open files	Das Laufwerk wird verwendet: offene Dateien schließen
+Removable drives	Wechseldatenträger
+No drives connected	Keine Laufwerke verbunden
+USB drive	USB-Laufwerk
+free	frei
+Eject	Auswerfen
+Ejecting…	Wird ausgeworfen…
+Safe to remove	Kann entfernt werden
+Partly cloudy	Teilweise bewölkt
+Cloudy	Bewölkt
+Fog	Nebel
+Rain	Regen
+Snow	Schnee
+Storm	Gewitter
+Feels like	Gefühlt
+Humidity	Luftfeuchtigkeit
+January	Januar
+February	Februar
+March	März
+June	Juni
+July	Juli
+October	Oktober
+December	Dezember
+Install	Installieren
+Update	Aktualisieren
+Installing…	Wird installiert…
+LiqWin is ready	LiqWin ist bereit
+Uninstall LiqWin?	LiqWin deinstallieren?
+Uninstall	Deinstallieren
+Uninstalling…	Wird deinstalliert…
+LiqWin is uninstalled	LiqWin ist deinstalliert
+Setup could not finish	Das Setup konnte nicht abgeschlossen werden
+Windows will ask for administrator rights	Windows fragt nach Administratorrechten
+Your settings and pictures are kept	Deine Einstellungen und Bilder bleiben erhalten
+Try again	Erneut versuchen
+Free	Frei
+Original	Original
+Clear glass	Klares Glas
+window	Fenster
+new notification	neue Benachrichtigung
+app	App
+Minimal	Minimal
+Gamer RGB	Gaming-RGB
+Dark acrylic	Dunkles Acryl
+Start button	Start-Schaltfläche
+Picture on the button	Bild auf der Schaltfläche
+The Windows button at the start of the dock	Die Windows-Schaltfläche am Anfang des Docks
+Built in	Standard
+Photo	Foto
+Button colour	Farbe der Schaltfläche
+This picture cannot be read, choose another	Dieses Bild ist nicht lesbar, wähle ein anderes
+The square in its middle is shown	Gezeigt wird das Quadrat in der Mitte
+Photo on the button	Foto auf der Schaltfläche
+Click animation	Klickanimation
+Plays for the Windows key too	Auch bei der Windows-Taste
+Burst	Explosion
+Spin	Drehen
+Hop	Hüpfen
