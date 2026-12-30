@@ -9,7 +9,7 @@
 //! low-level keyboard hook swallows Win+digit instead. If both fail nothing happens (no crash).
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -105,66 +105,149 @@ pub fn take_start() -> bool {
 enum WinAct {
     /// Let Windows have it.
     Pass,
-    /// A lone Win press ended: open our Start (and swallow the release).
+    /// A lone Win press ended: open our Start, keep Windows' shut.
     Open,
-    /// A key pressed while the swallowed Win is held: give Windows the Win press, then this key,
-    /// so Win+E and friends keep working.
-    Replay,
+    /// The release after a dock shortcut: only keep Windows' Start shut.
+    Quiet,
+    /// Kept from Windows, which never saw the press.
+    Swallow,
+    /// `Open` for a press Windows never saw.
+    Toggle,
+    /// Key of a combination whose Win press Windows never saw: the dock does it (`own_combo`).
+    Combo,
     /// Win+T / Win+B / Win+digit: the dock's own shortcuts.
     Dock,
 }
 
-/// The Win key is swallowed when it goes down alone: Windows 11 opens its own Start on the
-/// release whatever is injected in between, so it must never see a lone press. A combination
-/// replays the press first. Pure state, tested below.
+/// Follows the Win key. Pure state, tested below.
 #[derive(Debug, Default)]
 struct WinKey {
-    /// The Win key held down (swallowed so far).
+    /// The Win key held down.
     held: Option<u32>,
-    /// Windows was given the press (a combination): the rest goes through as usual.
-    replayed: bool,
+    /// Part of a combination: Windows' business.
+    combo: bool,
     /// A dock shortcut used the press: its release does not open Start.
     used: bool,
+    /// Windows did not get the press (injected keys are blocked).
+    hidden: bool,
+    /// Key of the last `Combo` while it is down: held on, it must not open window after window.
+    last: u32,
 }
 
 impl WinKey {
-    /// Windows sees every Win press (its shortcuts work untouched); a lone press's release is
-    /// swallowed and replaced by Ctrl tap + release (`Open`), so Windows saw "a key in between" and
-    /// keeps its Start closed. (Replaying a swallowed press broke Win+R into Windows' search.)
-    fn key(&mut self, vk: u32, pressed: bool, others_held: bool) -> WinAct {
+    /// On the desktop Windows sees every Win press (its shortcuts work untouched); a lone press's
+    /// release is swallowed and replaced by Ctrl tap + release (`Open`), so Windows saw "a key in
+    /// between" and keeps its Start closed. (A Ctrl tap before the real release did not do: Windows
+    /// opened its Start. Replaying a swallowed press broke Win+R into Windows' search.)
+    ///
+    /// Where injected keys are `blocked` nothing may hang on them: the key whose release was
+    /// swallowed stayed down for good. There a short lone press is kept from Windows altogether,
+    /// press and release, and the dock does the usual combinations; held until it repeats, it is
+    /// Windows' and so are all of them.
+    fn key(&mut self, vk: u32, pressed: bool, others_held: bool, blocked: bool) -> WinAct {
         let is_win = vk == 0x5B || vk == 0x5C;
         match self.held {
             None if is_win && pressed => {
-                *self = WinKey { held: Some(vk), replayed: others_held, used: false };
-                WinAct::Pass
+                *self = WinKey { held: Some(vk), combo: others_held, used: false, hidden: blocked && !others_held, last: 0 };
+                if self.hidden { WinAct::Swallow } else { WinAct::Pass }
             }
             None => WinAct::Pass,
-            Some(h) if is_win && vk == h && pressed => WinAct::Pass,
+            Some(h) if is_win && vk == h && pressed => {
+                // Held on: more than a tap, a combination is coming. Windows gets the key from here.
+                self.combo |= std::mem::take(&mut self.hidden);
+                WinAct::Pass
+            }
             Some(h) if is_win && vk == h => {
-                let act = if self.replayed { WinAct::Pass } else if self.used { WinAct::Replay } else { WinAct::Open };
+                let act = match (self.combo, self.used, self.hidden) {
+                    (true, ..) => WinAct::Pass,
+                    (_, true, true) => WinAct::Swallow,
+                    (_, true, false) => WinAct::Quiet,
+                    (_, false, true) => WinAct::Toggle,
+                    (_, false, false) => WinAct::Open,
+                };
                 *self = WinKey::default();
                 act
             }
-            Some(_) if self.replayed || !pressed => WinAct::Pass,
+            Some(_) if self.combo || !pressed => {
+                if vk == self.last {
+                    self.last = 0;
+                }
+                WinAct::Pass
+            }
             Some(_) if matches!(vk, 0x54 | 0x42 | 0x31..=0x39) => {
                 self.used = true;
                 WinAct::Dock
             }
+            Some(_) if self.hidden => {
+                self.used = true;
+                // Shift, Ctrl, Alt: Windows has to know they are down.
+                if matches!(vk, 0x10..=0x12 | 0xA0..=0xA5) {
+                    WinAct::Pass
+                } else if std::mem::replace(&mut self.last, vk) == vk {
+                    WinAct::Swallow
+                } else {
+                    WinAct::Combo
+                }
+            }
             Some(_) => {
-                self.replayed = true;
+                self.combo = true;
                 WinAct::Pass
             }
         }
     }
 }
 
-static WIN: Mutex<WinKey> = Mutex::new(WinKey { held: None, replayed: false, used: false });
+/// When the Win key last went down or repeated (`now_ms`).
+static WIN_AT: AtomicU64 = AtomicU64::new(0);
 
-/// Windows never calls our low-level hook for keys going to our own windows, so while one of
-/// them (our Start) is in front, the UI thread's own keyboard hook does the lone-Win trick: a
-/// Ctrl tap right after the Win press (Windows' Start stays shut), our Start toggled on its release.
-pub fn hook_own_thread() {
+/// Keys of our own the hook has seen arrive.
+static OWN_SEEN: AtomicU32 = AtomicU32::new(0);
+
+/// Taps `vk` as our own key; false when it never arrived. Anti-cheats drop injected keys on the
+/// whole desktop while their game runs, not only in the game. Only for the hook's own thread:
+/// there Windows calls the hook before `keybd_event` returns.
+fn tap(vk: u8) -> bool {
+    let before = OWN_SEEN.load(Ordering::Relaxed);
     unsafe {
+        keybd_event(vk, 0, KEYBD_EVENT_FLAGS(0), OWN_INPUT);
+        keybd_event(vk, 0, KEYEVENTF_KEYUP, OWN_INPUT);
+    }
+    OWN_SEEN.load(Ordering::Relaxed) != before
+}
+
+/// Win + `vk` where Windows cannot be given the keys: the usual ones, asked for directly.
+/// ponytail: a fixed list; the rest work with Win held until it repeats.
+fn own_combo(vk: u32, shift: bool) {
+    // Off the hook's thread: Windows drops a hook that takes long.
+    std::thread::spawn(move || {
+        let open = |t: &str| crate::elevate::open(t, "");
+        match (vk as u8, shift) {
+            (b'S', true) => open("ms-screenclip:"),
+            (b'E', false) => open("explorer.exe"),
+            (b'I', false) => open("ms-settings:"),
+            (b'N', false) => open("ms-actioncenter:"),
+            (b'R', false) => crate::run_dialog(),
+            (b'D', false) => crate::show_desktop(),
+            (b'L', false) => {
+                let _ = unsafe { windows::Win32::System::Shutdown::LockWorkStation() };
+            }
+            _ => {}
+        }
+    });
+}
+
+static WIN: Mutex<WinKey> = Mutex::new(WinKey { held: None, combo: false, used: false, hidden: false, last: 0 });
+
+/// Windows does not call our low-level hook for keys going to our own windows while the process
+/// takes raw keyboard input. winit asks for that and nothing here uses it, so it is given back: the
+/// hook then works over our Start too. Should it still be left out, the UI thread's own keyboard
+/// hook does the lone-Win trick: a Ctrl tap right after the Win press (Windows' Start stays shut),
+/// our Start toggled on its release.
+pub fn hook_own_thread() {
+    use windows::Win32::UI::Input::{RegisterRawInputDevices, RAWINPUTDEVICE, RIDEV_REMOVE};
+    unsafe {
+        let keyboard = RAWINPUTDEVICE { usUsagePage: 1, usUsage: 6, dwFlags: RIDEV_REMOVE, hwndTarget: HWND::default() };
+        let _ = RegisterRawInputDevices(&[keyboard], std::mem::size_of::<RAWINPUTDEVICE>() as u32);
         let tid = windows::Win32::System::Threading::GetCurrentThreadId();
         let _ = SetWindowsHookExW(WH_KEYBOARD, Some(thread_kb), None, tid);
     }
@@ -180,6 +263,10 @@ unsafe extern "system" fn thread_kb(code: i32, wp: WPARAM, lp: LPARAM) -> LRESUL
         let repeat = lp.0 as u32 & 0x4000_0000 != 0;
         let is_win = vk == 0x5B || vk == 0x5C;
         if is_win && !up && !repeat {
+            // The low-level hook had this press a moment ago: it is handled.
+            if now_ms().saturating_sub(WIN_AT.load(Ordering::Relaxed)) < 250 {
+                return unsafe { CallNextHookEx(None, code, wp, lp) };
+            }
             let others = unsafe { GetAsyncKeyState(0x11) < 0 || GetAsyncKeyState(0x12) < 0 || GetAsyncKeyState(0x10) < 0 };
             OWN_LONE.store(!others, Ordering::Relaxed);
             if !others {
@@ -444,6 +531,9 @@ unsafe extern "system" fn ll_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT 
         let k = unsafe { &*(lp.0 as *const KBDLLHOOKSTRUCT) };
         let pressed = matches!(wp.0 as u32, WM_KEYDOWN | WM_SYSKEYDOWN);
         let down = |vk: VIRTUAL_KEY| unsafe { GetAsyncKeyState(vk.0 as i32) } < 0;
+        if k.dwExtraInfo == OWN_INPUT {
+            OWN_SEEN.fetch_add(1, Ordering::Relaxed);
+        }
         let mask = |extra: usize| unsafe {
             keybd_event(0xE8, 0, KEYBD_EVENT_FLAGS(0), extra);
             keybd_event(0xE8, 0, KEYEVENTF_KEYUP, extra);
@@ -471,26 +561,51 @@ unsafe extern "system" fn ll_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT 
             // and plain T / B / digits would then be swallowed as dock shortcuts: the key is up for
             // real, so start over. (Not on a Win release itself: that one ends the state anyway.)
             // Guard dropped before the body: it locks WIN again (an `if let` scrutinee keeps it).
-            let stale = lock(&WIN).held;
+            // A press kept from Windows never counts as down there: that one is over when the key has
+            // not repeated for a while.
+            let is_win = matches!(k.vkCode, 0x5B | 0x5C);
+            let (stale, hidden) = { let w = lock(&WIN); (w.held, w.hidden) };
             if let Some(h) = stale {
-                if (pressed || !matches!(k.vkCode, 0x5B | 0x5C)) && unsafe { GetAsyncKeyState(h as i32) } >= 0 {
+                let up = if hidden { now_ms().saturating_sub(WIN_AT.load(Ordering::Relaxed)) > 1500 } else { (unsafe { GetAsyncKeyState(h as i32) }) >= 0 };
+                if (pressed || !is_win) && up {
                     *lock(&WIN) = WinKey::default();
                 }
             }
-            let held = lock(&WIN).held;
-            let act = lock(&WIN).key(k.vkCode, pressed, others);
+            if is_win && pressed {
+                WIN_AT.store(now_ms(), Ordering::Relaxed);
+            }
+            // 0xE8 is no key: a probe nobody notices.
+            let blocked = is_win && pressed && lock(&WIN).held.is_none() && !tap(0xE8);
+            let act = lock(&WIN).key(k.vkCode, pressed, others, blocked);
             // Release of a Win press that must not open Windows' Start: a Ctrl tap, then the Win
-            // release, both marked as ours, in place of the real release.
-            let quiet_release = |vk: u32| unsafe {
-                keybd_event(0x11, 0, KEYBD_EVENT_FLAGS(0), OWN_INPUT);
-                keybd_event(0x11, 0, KEYEVENTF_KEYUP, OWN_INPUT);
-                keybd_event(vk as u8, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, OWN_INPUT);
+            // release, both marked as ours, in place of the real release. When the tap does not
+            // arrive neither would that release, and the key would stay down for good: then the
+            // real one goes on (false), Windows' Start or not.
+            let quiet_release = |vk: u32| {
+                let ok = tap(0x11);
+                if ok {
+                    unsafe { keybd_event(vk as u8, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, OWN_INPUT) };
+                }
+                ok
             };
             match act {
                 WinAct::Pass => {}
                 WinAct::Open => {
-                    quiet_release(k.vkCode);
+                    let done = quiet_release(k.vkCode);
                     lone_win();
+                    if done {
+                        return LRESULT(1);
+                    }
+                }
+                WinAct::Swallow => return LRESULT(1),
+                WinAct::Toggle => {
+                    lone_win();
+                    return LRESULT(1);
+                }
+                WinAct::Combo => {
+                    if !down(VK_CONTROL) && !down(VK_MENU) {
+                        own_combo(k.vkCode, down(VK_SHIFT));
+                    }
                     return LRESULT(1);
                 }
                 WinAct::Dock => {
@@ -502,10 +617,10 @@ unsafe extern "system" fn ll_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT 
                     return LRESULT(1);
                 }
                 // Release after a dock shortcut (Win+T…): Windows saw no key in between either.
-                WinAct::Replay => {
-                    let _ = held;
-                    quiet_release(k.vkCode);
-                    return LRESULT(1);
+                WinAct::Quiet => {
+                    if quiet_release(k.vkCode) {
+                        return LRESULT(1);
+                    }
                 }
             }
             if pressed && k.vkCode == VK_ESCAPE.0 as u32 && down(VK_CONTROL) && !down(VK_MENU) && !down(VK_SHIFT) && !down(VK_LWIN) && !down(VK_RWIN) {
@@ -518,11 +633,10 @@ unsafe extern "system" fn ll_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT 
         // is treated like the keyboard.
         let injected = k.dwExtraInfo == OWN_INPUT;
         // Win+T / Win+B: Explorer's hidden taskbar would take them; the dock handles them instead.
-        if !injected && win && (k.vkCode == 0x54 || k.vkCode == 0x42) {
-            if pressed {
-                push_nav(if k.vkCode == 0x54 { Nav::FocusApps } else { Nav::Tray });
-                mask(OWN_INPUT);
-            }
+        // Presses only, here and below: a swallowed release of a key pressed before leaves it down.
+        if !injected && pressed && win && (k.vkCode == 0x54 || k.vkCode == 0x42) {
+            push_nav(if k.vkCode == 0x54 { Nav::FocusApps } else { Nav::Tray });
+            mask(OWN_INPUT);
             return LRESULT(1);
         }
         // Idle too long: navigation is over, the key goes to the app.
@@ -541,11 +655,9 @@ unsafe extern "system" fn ll_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT 
                 _ => None,
             };
             match nav {
-                Some(n) => {
-                    if pressed {
-                        NAV_AT.store(now_ms(), Ordering::Relaxed);
-                        push_nav(n);
-                    }
+                Some(n) if pressed => {
+                    NAV_AT.store(now_ms(), Ordering::Relaxed);
+                    push_nav(n);
                     return LRESULT(1);
                 }
                 // Modifiers alone keep the mode; any other key leaves it and goes to the app.
@@ -553,7 +665,7 @@ unsafe extern "system" fn ll_proc(code: i32, wp: WPARAM, lp: LPARAM) -> LRESULT 
                     NAV_MODE.store(false, Ordering::Relaxed);
                     push_nav(Nav::Exit);
                 }
-                None => {}
+                _ => {}
             }
         }
         if DIGITS_VIA_HOOK.load(Ordering::Relaxed) && wp.0 as u32 == WM_KEYDOWN && k.flags.0 & 0x10 == 0 && (0x31..=0x39).contains(&k.vkCode) && down(VK_LWIN) {
@@ -714,22 +826,43 @@ mod tests {
     fn lone_win_only_when_nothing_in_between() {
         let mut w = WinKey::default();
         // Lone press: Windows sees the press; the release is replaced and opens ours.
-        assert_eq!(w.key(0x5B, true, false), WinAct::Pass);
-        assert_eq!(w.key(0x5B, true, false), WinAct::Pass); // auto-repeat
-        assert_eq!(w.key(0x5B, false, false), WinAct::Open);
+        assert_eq!(w.key(0x5B, true, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, true, false, false), WinAct::Pass); // auto-repeat
+        assert_eq!(w.key(0x5B, false, false, false), WinAct::Open);
         // Win+E: all Windows'.
-        assert_eq!(w.key(0x5B, true, false), WinAct::Pass);
-        assert_eq!(w.key(0x45, true, false), WinAct::Pass);
-        assert_eq!(w.key(0x45, false, false), WinAct::Pass);
-        assert_eq!(w.key(0x5B, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, true, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x45, true, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x45, false, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, false, false, false), WinAct::Pass);
         // Win+T: the dock's; the release is replaced (no Start), ours stays closed.
-        assert_eq!(w.key(0x5B, true, false), WinAct::Pass);
-        assert_eq!(w.key(0x54, true, false), WinAct::Dock);
-        assert_eq!(w.key(0x54, false, false), WinAct::Pass);
-        assert_eq!(w.key(0x5B, false, false), WinAct::Replay);
+        assert_eq!(w.key(0x5B, true, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x54, true, false, false), WinAct::Dock);
+        assert_eq!(w.key(0x54, false, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, false, false, false), WinAct::Quiet);
         // Ctrl+Win: not ours.
-        assert_eq!(w.key(0x5B, true, true), WinAct::Pass);
-        assert_eq!(w.key(0x5B, false, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, true, true, false), WinAct::Pass);
+        assert_eq!(w.key(0x5B, false, false, false), WinAct::Pass);
+    }
+
+    /// Injected keys blocked (anti-cheat): Windows sees a press only together with its release.
+    #[test]
+    fn blocked_a_lone_win_never_reaches_windows() {
+        let mut w = WinKey::default();
+        let mut key = |vk, pressed| w.key(vk, pressed, false, true);
+        assert_eq!([key(0x5B, true), key(0x5B, false)], [WinAct::Swallow, WinAct::Toggle]);
+        // Held: from the first repeat on it is Windows' key, its real release included.
+        assert_eq!([key(0x5B, true), key(0x5B, true), key(0x53, true), key(0x5B, false)], [WinAct::Swallow, WinAct::Pass, WinAct::Pass, WinAct::Pass]);
+        // Win+E is the dock's; its Win release is not a lone press.
+        assert_eq!([key(0x5B, true), key(0x45, true), key(0x45, false), key(0x5B, false)], [WinAct::Swallow, WinAct::Combo, WinAct::Pass, WinAct::Swallow]);
+        // E held on: once. Pressed again: again.
+        assert_eq!([key(0x5B, true), key(0x45, true), key(0x45, true), key(0x45, false), key(0x45, true), key(0x5B, false)], [WinAct::Swallow, WinAct::Combo, WinAct::Swallow, WinAct::Pass, WinAct::Combo, WinAct::Swallow]);
+        // Win+Shift+S: Windows sees the Shift.
+        assert_eq!([key(0x5B, true), key(0xA0, true), key(0x53, true), key(0x5B, false)], [WinAct::Swallow, WinAct::Pass, WinAct::Combo, WinAct::Swallow]);
+        // Win+T: all the dock's.
+        assert_eq!([key(0x5B, true), key(0x54, true), key(0x5B, false)], [WinAct::Swallow, WinAct::Dock, WinAct::Swallow]);
+        // The game closes in between: still kept to the end.
+        assert_eq!(w.key(0x5B, true, false, true), WinAct::Swallow);
+        assert_eq!(w.key(0x5B, false, false, false), WinAct::Toggle);
     }
 
     #[test]

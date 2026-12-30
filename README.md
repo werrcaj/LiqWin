@@ -77,6 +77,7 @@ To remove it, use Settings > Apps > Installed apps.
 - Windows 11, 64-bit. This is where it is developed and tested.
 - Windows 10 version 2004 or later may work, but it has not been tested. Expect differences: Windows 10 has no system-drawn rounded corners or acrylic for such windows, and the list of background apps relies partly on Windows 11.
 - Windows 7 and 8 are not supported: the dock needs DirectX 12 and Windows 10 features.
+- Some anti-cheats block key presses made by programs while their game runs (seen with Counter-Strike 2 and FACEIT). A right click on the dock's Start button and switching virtual desktops from the dock then do nothing until the game is closed, and less common Windows key shortcuts need the key held for half a second first.
 
 ## Resource use
 

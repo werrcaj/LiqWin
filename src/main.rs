@@ -75,7 +75,7 @@ use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::System::SystemInformation::{GetLocalTime, GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows::Win32::System::Threading::{GetSystemTimes, OpenProcess, TerminateProcess, PROCESS_TERMINATE};
-use windows::Win32::UI::Input::KeyboardAndMouse::{keybd_event, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_D, VK_N, VK_LWIN, VK_X};
+use windows::Win32::UI::Input::KeyboardAndMouse::{keybd_event, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_D, VK_LWIN, VK_X};
 use windows::Win32::UI::Shell::{SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
@@ -101,7 +101,29 @@ fn open(target: &str) {
     elevate::open(target, "");
 }
 
-/// Win + `key` (e.g. Win+D shows the desktop).
+/// Shows the desktop, or brings the windows back: the command Explorer's own taskbar button sends.
+/// Not Win+D: anti-cheats drop injected keys. Not the shell's `ToggleDesktop` either: it asks the
+/// first "Shell_TrayWnd", which is our own (systray.rs).
+fn show_desktop() {
+    const TOGGLE_DESKTOP: usize = 407;
+    if !ask_explorer(windows::Win32::UI::WindowsAndMessaging::WM_COMMAND, TOGGLE_DESKTOP) {
+        win_combo(VK_D);
+    }
+}
+
+/// Windows' Run dialog (Win+R).
+fn run_dialog() {
+    const FILE_RUN: usize = 401;
+    ask_explorer(windows::Win32::UI::WindowsAndMessaging::WM_COMMAND, FILE_RUN);
+}
+
+/// Posts a command to Explorer's taskbar; false when it is not there.
+fn ask_explorer(msg: u32, command: usize) -> bool {
+    use windows::Win32::{Foundation::{LPARAM, WPARAM}, UI::WindowsAndMessaging::PostMessageW};
+    shell::explorer_tray().is_some_and(|h| unsafe { PostMessageW(Some(h), msg, WPARAM(command), LPARAM(0)) }.is_ok())
+}
+
+/// Win + `key` (e.g. Win+X).
 fn win_combo(key: VIRTUAL_KEY) {
     unsafe {
         keybd_event(VK_LWIN.0 as u8, 0, KEYBD_EVENT_FLAGS(0), 0);
@@ -111,11 +133,15 @@ fn win_combo(key: VIRTUAL_KEY) {
     }
 }
 
-/// Opens Windows' own Start: marked as ours, so the hook does not take it for the user's key.
-fn press_win_key() {
-    unsafe {
-        keybd_event(VK_LWIN.0 as u8, 0, KEYBD_EVENT_FLAGS(0), details::OWN_INPUT);
-        keybd_event(VK_LWIN.0 as u8, 0, KEYEVENTF_KEYUP, details::OWN_INPUT);
+/// Opens Windows' own Start: the request Explorer's taskbar answers with it. A Win key marked as ours
+/// (so the hook does not take it for the user's) only when that cannot be sent: anti-cheats drop it.
+fn windows_start() {
+    use windows::Win32::UI::WindowsAndMessaging::{SC_TASKLIST, WM_SYSCOMMAND};
+    if !ask_explorer(WM_SYSCOMMAND, SC_TASKLIST as usize) {
+        unsafe {
+            keybd_event(VK_LWIN.0 as u8, 0, KEYBD_EVENT_FLAGS(0), details::OWN_INPUT);
+            keybd_event(VK_LWIN.0 as u8, 0, KEYEVENTF_KEYUP, details::OWN_INPUT);
+        }
     }
 }
 
@@ -1423,7 +1449,7 @@ impl Dock {
             return;
         }
         match target {
-            Some(usize::MAX) => win_combo(VK_D),
+            Some(usize::MAX) => show_desktop(),
             Some(i) => {
                 let Some((path, hwnds, _)) = self.slots.get(i).cloned() else { return };
                 match hwnds.first() {
@@ -2696,7 +2722,7 @@ impl Dock {
                 }
                 // Windows' own notification centre.
                 if r.secondary_clicked() {
-                    win_combo(VK_N);
+                    open("ms-actioncenter:");
                 }
             }
             "clock" => {
@@ -2735,7 +2761,7 @@ impl Dock {
                 self.tip.feed(&resp, dock_x + resp.rect.center().x, || i18n::l("Masaüstünü göster", "Show desktop").to_string());
                 self.desktop_rect = Some(resp.rect);
                 if resp.clicked() {
-                    win_combo(VK_D);
+                    show_desktop();
                 }
             }
             // ==== DOCK TILES (feature widgets; open popups with self.popups.toggle("id", dock_x + resp.rect.center().x)) ====
@@ -2799,7 +2825,7 @@ impl eframe::App for Dock {
         // Lone Win key / Ctrl+Esc: our Start menu, or what the user chose instead.
         if details::take_start() && self.cfg.takes_win_key() {
             match config::WIN_KEYS[self.cfg.win_key] {
-                "desktop" => win_combo(VK_D),
+                "desktop" => show_desktop(),
                 "taskview" => win_combo(windows::Win32::UI::Input::KeyboardAndMouse::VK_TAB),
                 "app" => {
                     if let Some(app) = self.cfg.paths("win.app").first() {
@@ -3134,7 +3160,7 @@ impl eframe::App for Dock {
                             self.start_open = 2; // the burst starts with the next frame
                             ui.ctx().request_repaint();
                         } else {
-                            press_win_key();
+                            windows_start();
                         }
                     }
                     if resp.secondary_clicked() {
@@ -3720,7 +3746,7 @@ impl eframe::App for Dock {
                     match act {
                         Some(0) => settings_app::launch(),
                         Some(1) => open("taskmgr.exe"),
-                        Some(2) => win_combo(VK_D),
+                        Some(2) => show_desktop(),
                         Some(3) => restart_dock(ctx),
                         Some(4) => ctx.send_viewport_cmd(ViewportCommand::Close),
                         _ => {}
