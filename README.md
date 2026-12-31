@@ -8,9 +8,10 @@
   <img src="https://img.shields.io/badge/languages-9-7A46E8" alt="9 languages">
   <img src="https://img.shields.io/badge/license-MIT-2EA44F" alt="MIT license">
 </p>
-<p align="center"><a href="../../releases"><b>Download</b></a> · <a href="#what-it-does">Features</a> · <a href="#resource-use">Resource use</a> · <a href="#privacy">Privacy</a> · <a href="#build">Build</a> · <a href="#türkçe">Türkçe</a></p>
+<p align="center"><a href="https://github.com/werrcaj/LiqWin/releases/latest/download/LiqWin-Setup.exe"><img src="docs/download.png" width="290" alt="Download for Windows 11"></a></p>
+<p align="center"><a href="#what-it-does">Features</a> · <a href="#install">Install</a> · <a href="#resource-use">Resource use</a> · <a href="#privacy">Privacy</a> · <a href="#build">Build</a> · <a href="../../releases">All versions</a> · <a href="README.tr.md"><b>Türkçe</b></a></p>
 
-<p align="center"><img src="docs/dock.gif" width="880" alt="The dock with the pointer passing over it: a cat video, Start, apps, music, CPU, memory, GPU, volume, tray, network, notifications and clock"></p>
+<p align="center"><img src="docs/hero.png" width="880" alt="The dock at the top of a desktop, with the music card showing lyrics and the notification card open under it"></p>
 
 > [!NOTE]
 > **LiqWin is in beta.** It runs every day on the PC it is developed on, but has hardly been tried on others. Expect rough edges, and please report what breaks under [Issues](../../issues).
@@ -28,23 +29,29 @@
 <tr><td nowrap>🌍 <b>9 languages</b></td><td>English, Türkçe, Deutsch, Español, Français, Português (Brasil), Русский, 简体中文, 日本語.</td></tr>
 </table>
 
+### Start menu
+
+<p align="center"><img src="docs/startmenu.png" width="640" alt="The Start menu under the dock: search box, pinned apps, recommended files, all apps, user and power button"><br><sub>Pinned apps, recent files and all apps. Type to search; drag to put the icons in order.</sub></p>
+
 ### Cards
 
-<p align="center"><img src="docs/cards.gif" width="880" alt="Clicking the tiles opens their cards one after another: music, system, sound, background apps, network, notifications, calendar"><br><sub>Music, system, sound, background apps, network, notifications and calendar, each opened with a click.</sub></p>
+<p align="center"><img src="docs/cards.webp" width="880" alt="Clicking the tiles opens their cards one after another: music, system, sound, background apps, network, notifications, calendar"><br><sub>Music, system, sound, background apps, network, notifications and calendar, each opened with a click.</sub></p>
 
 <p align="center"><img src="docs/cards.png" width="840" alt="Notifications, music with lyrics, system load, weather, calendar with timer, and power cards"></p>
 
 ### In motion
 
+<p align="center"><img src="docs/dock.gif" width="880" alt="The dock with the pointer passing over it: a cat video, Start, apps, music, CPU, memory, GPU, volume, tray, network, notifications and clock"></p>
+
 <p align="center"><img src="docs/start.gif" width="640" alt="The Start button bursts, spins in another colour and hops as a photo"><br><sub>The Start button: its own picture, any colour or a photo, with a click animation to choose.</sub></p>
 
 | Minimize and restore | Drag a window |
 | --- | --- |
-| <img src="docs/minimize.gif" width="400" alt="A window pours into its dock icon and comes back"> | <img src="docs/drag.gif" width="400" alt="A dragged window ripples like cloth"> |
+| <img src="docs/minimize.gif" width="400" alt="A window pours into its dock icon and comes back"> | <img src="docs/drag.webp" width="400" alt="A dragged window ripples like cloth"> |
 
 | Music and lyrics | Notifications |
 | --- | --- |
-| <img src="docs/music.gif" width="440" alt="Lyrics fill up while the song plays"> | <img src="docs/notifications.gif" width="300" alt="Notifications come in and are cleared"> |
+| <img src="docs/music.webp" width="440" alt="Lyrics fill up while the song plays"> | <img src="docs/notifications.gif" width="300" alt="Notifications come in and are cleared"> |
 
 ### Settings
 
@@ -54,13 +61,13 @@
 | **Windows key and clicks** | **Picture editor** |
 | <img src="docs/behaviour.png" alt="Behaviour settings"> | <img src="docs/editor.png" alt="Editor for the dock picture"> |
 
-<sub>The dock at the top and the opening cards are captures of the running dock, with made-up contents. The other pictures are drawn by the app itself, with sample data; the minimize animation is shown at half speed.</sub>
+<sub>The dock, the Start menu and the opening cards are captures of the running dock, with made-up contents; the first picture is two captures put together, as one card is open at a time. The other pictures are drawn by the app itself, with sample data; the minimize animation is shown at half speed.</sub>
 
 ## Install
 
-<img src="docs/setup.gif" width="300" align="right" alt="The setup window">
+<img src="docs/setup.webp" width="300" align="right" alt="The setup window">
 
-1. Download `LiqWin-Setup.exe` from [Releases](../../releases) and run it.
+1. Download [`LiqWin-Setup.exe`](https://github.com/werrcaj/LiqWin/releases/latest/download/LiqWin-Setup.exe) and run it.
 2. Pick the language and press **Install**.
 3. Windows asks for administrator rights. The dock runs elevated so that it can also handle windows of elevated apps; what you open from it runs with normal rights. Your own account must be an administrator: LiqWin installs for the account that says yes.
 
@@ -121,18 +128,3 @@ cargo test
 LiqWin is not affiliated with Microsoft or with the makers of the apps whose icons appear in the pictures. Names and icons belong to their owners.
 
 LiqWin itself is under the [MIT license](LICENSE).
-
-## Türkçe
-
-LiqWin, Windows görev çubuğunun yerine geçen, yüzen sıvı cam bir dock. **Şu an beta:** hatalar çıkabilir, gördüğünü [Issues](../../issues) bölümüne yaz.
-
-1. Releases bölümünden `LiqWin-Setup.exe` dosyasını indirip çalıştır.
-2. Yönetici izni ister. İmzasız olduğu için SmartScreen uyarısı çıkabilir.
-
-Dock hazır ayarlarla açılır, görev çubuğunu gizler ve oturum açınca başlar. Hepsi masaüstündeki **LiqWin Settings** kısayolundan değişir. Dock kapanınca görev çubuğu geri gelir.
-
-Boştayken yaklaşık %0,1 işlemci, %0,3 ekran kartı ve 137 MB bellek kullanır (8 çekirdekli masaüstü bilgisayarda ölçüldü).
-
-Windows 11'de geliştirilip denendi. Windows 10 (2004 ve sonrası) çalışabilir ama denenmedi. Windows 7 ve 8 desteklenmez.
-
-İnternete yalnız şarkı sözleri (şarkı ve sanatçı adı) ve hava durumu (yazdığın şehrin adı) için bağlanır.

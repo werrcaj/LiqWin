@@ -223,7 +223,7 @@ impl View {
 
     #[cfg(test)]
     pub fn sample(title: &str, artist: &str, synced: bool) -> Self {
-        let text = ["The first line of the song", "A second line, a little longer", "", "The line being sung fills up here", "And this one is so long that it does not fit the card and goes on in a second row", "Then the next line", "One more", "The last line"];
+        let text = ["Morning light on quiet streets", "Every window starts to glow", "", "Let the colours carry me home", "Over the hills and along the river, all the way to where the evening begins", "Hold the light a little longer", "One more song", "Then we go"];
         let ly = Lyrics { lines: text.iter().enumerate().map(|(i, s)| (if synced { i as i64 * 5000 } else { 0 }, s.to_string())).collect(), synced };
         let key = format!("{title}\n{artist}");
         View { known: Arc::new(Mutex::new(vec![(key.clone(), State::Done(Some(Arc::new(ly))))])), track: (key, Instant::now()), ..Default::default() }

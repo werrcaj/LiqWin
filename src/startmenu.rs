@@ -162,6 +162,13 @@ impl StartMenu {
             }
             self.rows.push(Row::App(i));
         }
+        #[cfg(test)]
+        if crate::popup::SAMPLE.load(std::sync::atomic::Ordering::Relaxed) {
+            self.user = "You".into();
+            let file = |f: &str| recent::Item { path: format!(r"C:\Users\You\{f}"), name: f.rsplit('\\').next().unwrap_or(f).into(), is_dir: !f.contains('.'), opened: std::time::SystemTime::now() };
+            self.recent = [r"Documents\Travel plan.docx", r"Pictures\Sunset.png", r"Documents\Budget.xlsx", r"Music\Evening mix", r"Videos\Birthday.mp4", r"Downloads\Recipe.pdf"].map(file).into();
+            return;
+        }
         self.recent_job.run(|| recent::list(REC_ROWS * 2));
     }
 

@@ -998,6 +998,19 @@ impl Search {
         for a in &store {
             add(a.name.clone(), Item::Store { name: a.name.clone(), id: a.id.clone() });
         }
+        // README pictures: only what every Windows has, by its English name.
+        #[cfg(test)]
+        if crate::popup::SAMPLE.load(std::sync::atomic::Ordering::Relaxed) {
+            const PLAIN: [(&str, &str); 14] = [
+                ("hesap makinesi", "Calculator"), ("kamera", "Camera"), ("saat", "Clock"), ("dosya gezgini", "File Explorer"), ("medya oynatici", "Media Player"),
+                ("microsoft store", "Microsoft Store"), ("not defteri", "Notepad"), ("paint", "Paint"), ("fotograflar", "Photos"), ("ayarlar", "Settings"),
+                ("ekran alintisi araci", "Snipping Tool"), ("gorev yoneticisi", "Task Manager"), ("terminal", "Terminal"), ("ses kaydedici", "Sound Recorder"),
+            ];
+            let plain = |n: &str| PLAIN.iter().find(|p| p.0 == n || p.1.to_lowercase() == n).map(|p| p.1);
+            out = out.into_iter().filter_map(|(n, i)| Some((plain(&fold(&n))?.to_string(), i))).collect();
+            let mut seen = std::collections::HashSet::new();
+            out.retain(|a| seen.insert(a.0.clone()));
+        }
         out.sort_by_cached_key(|a| fold(&a.0));
         out
     }

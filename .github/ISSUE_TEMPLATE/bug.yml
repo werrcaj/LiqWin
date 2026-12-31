@@ -1,0 +1,47 @@
+name: Something is broken / Bir şey bozuk
+description: Report a problem, in English or Turkish / Sorun bildir, İngilizce veya Türkçe
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Check pictures and logs for personal details first. / Bu sayfa herkese açık. Resim ve kayıtlarda kişisel bilgi olmadığına bak.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Ne oldu?
+      description: What you did, what you expected and what you saw. / Ne yaptın, ne bekledin, ne gördün.
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options:
+        - Windows 11
+        - Windows 10
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Windows build / Windows derlemesi
+      description: Press Win+R and run winver. / Win+R ile winver çalıştır.
+      placeholder: 26200.1234
+  - type: input
+    id: version
+    attributes:
+      label: LiqWin version / LiqWin sürümü
+      description: LiqWin Settings > About / LiqWin Settings > Hakkında
+      placeholder: 0.1.2
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Graphics card and screens / Ekran kartı ve ekranlar
+      placeholder: RTX 4060, 2560x1440 at 125 %
+  - type: textarea
+    id: more
+    attributes:
+      label: Pictures or log / Resim veya kayıt
+      description: "The log is in %TEMP%\\LiqWin.log. It can hold names of windows and files. / Kayıt %TEMP%\\LiqWin.log içinde; pencere ve dosya adları içerebilir."
