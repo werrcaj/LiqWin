@@ -67,7 +67,7 @@ use eframe::egui::{
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use windows::core::{w, BOOL, PCWSTR};
-use windows::Win32::Foundation::{CloseHandle, FILETIME, HWND, LPARAM, RECT};
+use windows::Win32::Foundation::{CloseHandle, FILETIME, HWND, LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Dwm::*;
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Storage::FileSystem::FILE_FLAGS_AND_ATTRIBUTES;
@@ -75,7 +75,7 @@ use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::System::SystemInformation::{GetLocalTime, GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows::Win32::System::Threading::{GetSystemTimes, OpenProcess, TerminateProcess, PROCESS_TERMINATE};
-use windows::Win32::UI::Input::KeyboardAndMouse::{keybd_event, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_D, VK_LWIN, VK_X};
+use windows::Win32::UI::Input::KeyboardAndMouse::{keybd_event, KEYBD_EVENT_FLAGS, KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_D, VK_LWIN};
 use windows::Win32::UI::Shell::{SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
@@ -123,7 +123,7 @@ fn ask_explorer(msg: u32, command: usize) -> bool {
     shell::explorer_tray().is_some_and(|h| unsafe { PostMessageW(Some(h), msg, WPARAM(command), LPARAM(0)) }.is_ok())
 }
 
-/// Win + `key` (e.g. Win+X).
+/// Win + `key` (e.g. Win+Tab).
 fn win_combo(key: VIRTUAL_KEY) {
     unsafe {
         keybd_event(VK_LWIN.0 as u8, 0, KEYBD_EVENT_FLAGS(0), 0);
@@ -623,6 +623,7 @@ fn load_pins(ctx: &egui::Context, cfg: &Config) -> Vec<Pinned> {
     if !order.is_empty() {
         pins.sort_by_key(|p| order.iter().position(|o| *o == p.to_string_lossy().to_lowercase()).unwrap_or(usize::MAX));
     }
+    *PINNED.lock().unwrap_or_else(|e| e.into_inner()) = pins.iter().map(|p| p.to_string_lossy().into_owned()).collect();
     pins.into_iter()
         .map(|path| {
             let lower = path.to_string_lossy().to_lowercase();
@@ -641,6 +642,50 @@ fn load_pins(ctx: &egui::Context, cfg: &Config) -> Vec<Pinned> {
             }
         })
         .collect()
+}
+
+/// Paths of the dock's pins, for the menus of other modules.
+static PINNED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+/// Apps to pin, asked for by a menu; the dock takes them on its next frame.
+static PIN_ASKED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// The same pin: one path, or two shortcuts of one name to one exe (Start's and the taskbar's copy).
+fn same_pin(a: &str, b: &str) -> bool {
+    let link = |p: &str| p.to_lowercase().ends_with(".lnk").then(|| stem(Path::new(p)).to_lowercase());
+    let exe = |p: &str| shell::resolve_shortcut(Path::new(p)).map(|e| e.to_lowercase());
+    a.eq_ignore_ascii_case(b) || (link(a).is_some_and(|n| link(b) == Some(n)) && exe(a) == exe(b))
+}
+
+pub(crate) fn is_pinned(path: &str) -> bool {
+    PINNED.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|p| same_pin(p, path))
+}
+
+pub(crate) fn ask_pin(path: String) {
+    PIN_ASKED.lock().unwrap_or_else(|e| e.into_inner()).push(path);
+    details::wake();
+}
+
+/// A dropped shortcut lives on in the dock's own folder, as Windows does it: deleting it from the
+/// desktop keeps the pin. One in the Start menu stays where it is.
+fn own_shortcut(p: PathBuf) -> PathBuf {
+    let low = p.to_string_lossy().to_lowercase();
+    if !low.ends_with(".lnk") || low.contains(r"\start menu\") {
+        return p;
+    }
+    let dir = PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"LiqWin\pins");
+    // Another app's shortcut of the same name keeps its file.
+    let taken = |t: &PathBuf| t.exists() && PINNED.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|q| q.eq_ignore_ascii_case(&t.to_string_lossy()));
+    let name = stem(&p);
+    let to = (1..100).map(|i| dir.join(if i == 1 { format!("{name}.lnk") } else { format!("{name} ({i}).lnk") })).find(|t| *t == p || !taken(t));
+    let Some(to) = to else { return p };
+    if to == p || (std::fs::create_dir_all(&dir).is_ok() && std::fs::copy(&p, &to).is_ok()) { to } else { p }
+}
+
+/// Where an app dropped at `x` is pinned: before the first pin whose centre is right of it. None in
+/// the middle half of a button (dropped on that app). `slots`: the buttons' (left, right), pins first.
+fn pin_spot(slots: &[(f32, f32)], pins: usize, x: f32) -> Option<usize> {
+    let on_app = slots.iter().any(|(a, b)| (x - (a + b) / 2.0).abs() < (b - a) / 4.0);
+    (!on_app).then(|| slots.iter().take(pins).filter(|(a, b)| (a + b) / 2.0 < x).count())
 }
 
 /// Right-click menu of a dock app.
@@ -808,9 +853,9 @@ fn app_menu(ui: &mut egui::Ui, m: &mut AppMenu, windows: &[shell::OpenWindow], t
     // Real files and Store apps (their `shell:AppsFolder\…`, matched to windows by AUMID).
     if m.path.as_ref().is_some_and(|p| p.exists() || apps::store_aumid(p).is_some()) {
         let (icon, text) = if m.pinned {
-            (Icon::Unpin, i18n::l("Görev çubuğundan kaldır", "Unpin from taskbar"))
+            (Icon::Unpin, i18n::l("Dock'tan kaldır", "Unpin from the dock"))
         } else {
-            (Icon::Pin, i18n::l("Görev çubuğuna sabitle", "Pin to taskbar"))
+            (Icon::Pin, i18n::l("Dock'a sabitle", "Pin to the dock"))
         };
         if icons::row(ui, theme, Some(icon), text, None, None).clicked() {
             act = Some(if m.pinned { MenuAction::Unpin } else { MenuAction::Pin });
@@ -835,6 +880,9 @@ fn app_menu(ui: &mut egui::Ui, m: &mut AppMenu, windows: &[shell::OpenWindow], t
 
 /// One dock button: (pin shortcut / exe, its windows, rect in dock points). Unpinned apps have no path.
 type Slot = (Option<PathBuf>, Vec<HWND>, Rect);
+
+/// How long an app asking for attention pulses, seconds.
+const ATTN_S: f32 = 6.0;
 
 /// How long a launched app's icon pulses while waiting for its window.
 const LAUNCH_PULSE: Duration = Duration::from_secs(3);
@@ -1392,7 +1440,7 @@ impl Dock {
 
     /// A click on an app button (or Win+N): Ctrl+Shift = run as administrator, Shift = new instance,
     /// no window = launch, else minimise the active window (`click_active`), cycle a multi-window group
-    /// (also Ctrl+click) or bring up the first window.
+    /// (also Ctrl+click) or bring up the window used last.
     fn app_click(&mut self, path: Option<PathBuf>, hwnds: Vec<HWND>, icon: Option<RECT>, shift: bool, ctrl: bool) {
         let p = path.map(|p| p.to_string_lossy().into_owned());
         match (&p, shift) {
@@ -1413,8 +1461,9 @@ impl Dock {
                     }
                     Some(_) => self.last_fg = None,
                     None => {
-                        genie::activate(hwnds[0], false, icon);
-                        self.last_fg = Some(hwnds[0]);
+                        let h = shell::last_used(&hwnds).unwrap_or(hwnds[0]);
+                        genie::activate(h, false, icon);
+                        self.last_fg = Some(h);
                     }
                 }
             }
@@ -1452,9 +1501,9 @@ impl Dock {
             Some(usize::MAX) => show_desktop(),
             Some(i) => {
                 let Some((path, hwnds, _)) = self.slots.get(i).cloned() else { return };
-                match hwnds.first() {
+                match shell::last_used(&hwnds) {
                     // Never minimizes: `false` = not the window in front.
-                    Some(&h) => shell::activate(h, false),
+                    Some(h) => shell::activate(h, false),
                     None => {
                         if let Some(p) = path {
                             self.launch(&p.to_string_lossy(), false);
@@ -1467,14 +1516,26 @@ impl Dock {
     }
 
     /// Index of the dock button under the cursor (screen position, so it also works during a file drag).
-    fn slot_at_cursor(&self, ppp: f32) -> Option<usize> {
-        let mut pt = windows::Win32::Foundation::POINT::default();
-        unsafe { GetCursorPos(&mut pt).ok()? };
+    /// `at`: where it was at a drop, else where it is now. Buttons scrolled out of sight do not count.
+    fn slot_at_cursor(&self, ppp: f32, at: Option<POINT>) -> Option<usize> {
+        let x = self.cursor_x(ppp, at)?;
+        if x < self.apps_strip.0 || x > self.apps_strip.1 {
+            return None;
+        }
+        self.slots.iter().position(|s| (s.2.min.x..=s.2.max.x).contains(&x))
+    }
+
+    /// The cursor's x in the dock, while it is over the dock.
+    fn cursor_x(&self, ppp: f32, at: Option<POINT>) -> Option<f32> {
+        let mut pt = at.unwrap_or_default();
+        if at.is_none() {
+            unsafe { GetCursorPos(&mut pt).ok()? };
+        }
         let (x, y) = (pt.x as f32 / ppp, pt.y as f32 / ppp);
         if y < self.dock_rect.min.y || y > self.dock_rect.max.y {
             return None;
         }
-        self.slots.iter().position(|s| (s.2.min.x..=s.2.max.x).contains(&(x - self.dock_rect.min.x)))
+        Some(x - self.dock_rect.min.x)
     }
 
     /// The pin order as currently shown, saved to `pins.order`.
@@ -1484,12 +1545,19 @@ impl Dock {
         self.cfg.save();
     }
 
-    /// Pin a running app dropped on the pinned area, at position `at`.
+    /// Pin an app at position `at`; one that is pinned already moves there.
     fn pin_at(&mut self, ctx: &egui::Context, path: PathBuf, at: usize) {
         let key = path.to_string_lossy().into_owned();
+        if let Some(i) = self.pinned.iter().position(|p| same_pin(&p.path.to_string_lossy(), &key)) {
+            let it = self.pinned.remove(i);
+            self.pinned.insert(if at > i { at - 1 } else { at }.min(self.pinned.len()), it);
+            self.save_order();
+            return;
+        }
         let same = |p: &String| p.eq_ignore_ascii_case(&key);
         let (mut add, mut hide) = (self.cfg.paths("pins.add"), self.cfg.paths("pins.hide"));
         hide.retain(|p| !same(p));
+        add.retain(|p| !same(p));
         add.push(key.clone());
         let mut order: Vec<String> = self.pinned.iter().map(|p| p.path.to_string_lossy().into_owned()).collect();
         order.insert(at.min(order.len()), key);
@@ -1589,7 +1657,8 @@ struct Fx {
     /// Being dragged: x (points) the ghost follows; the slot itself stays empty.
     ghost: Option<f32>,
     /// A window of this app asks for attention (taskbar flash): pulsing orange background.
-    attn: bool,
+    /// Asking for attention, since this long.
+    attn: Option<Duration>,
     /// Time since launch while waiting for the window: the icon bounces.
     launch: Option<Duration>,
     /// Files are being dragged over this button.
@@ -1756,7 +1825,9 @@ fn task_state(ui: &egui::Ui, rect: Rect, hwnds: &[HWND], badges: &mut HashMap<is
             let w = track.width() * 0.35;
             let x = track.left() - w + (track.width() + w) * t;
             // ~30 fps is smooth for this slow sweep; a bare request_repaint() redraws at full rate.
-            ui.ctx().request_repaint_after(Duration::from_millis(33));
+            if !game_paused() {
+                ui.ctx().request_repaint_after(Duration::from_millis(33));
+            }
             Rect::from_min_max(pos2(x.max(track.left()), track.top()), pos2((x + w).min(track.right()), track.bottom()))
         } else {
             Rect::from_min_max(track.min, pos2(track.left() + track.width() * p.value, track.bottom()))
@@ -1961,11 +2032,13 @@ fn app_button(
     } else if t > 0.0 {
         ui.painter().rect_filled(r, 8, card.gamma_multiply(t));
     }
-    if fx.attn {
-        let ph = (ui.input(|i| i.time) * 5.0).sin() as f32;
-        let k = 0.5 + 0.5 * ph;
+    if let Some(t) = fx.attn.map(|d| d.as_secs_f32()) {
+        // Pulses for a few seconds, then keeps the colour, like Windows; nothing moves behind a game.
+        let k = 0.5 + 0.5 * (t * 5.0).sin() * (ATTN_S - t).clamp(0.0, 1.0);
         ui.painter().rect_filled(r, 8, Color32::from_rgb(255, 150, 40).gamma_multiply(0.3 + 0.45 * k));
-        ui.ctx().request_repaint_after(Duration::from_millis(40));
+        if t < ATTN_S && !game_paused() {
+            ui.ctx().request_repaint_after(Duration::from_millis(40));
+        }
     }
     if fx.hot {
         ui.painter().rect_stroke(r, 8, egui::Stroke::new(1.5_f32, theme.accent), egui::StrokeKind::Inside);
@@ -2904,15 +2977,37 @@ impl eframe::App for Dock {
                 self.app_click(path, hwnds, icon, shift, false);
             }
         }
-        // Files dropped on an app icon open with that app.
+        // "Pin to the dock" of a Start or search result.
+        let asked = std::mem::take(&mut *PIN_ASKED.lock().unwrap_or_else(|e| e.into_inner()));
+        for p in asked {
+            self.pin_at(ctx, PathBuf::from(p), usize::MAX);
+        }
+        // Files dropped on an app icon open with that app; an app dropped beside the icons is pinned there.
         let mut dropped: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect());
         dropped.extend(elevate::take_dropped());
+        let drop_at = elevate::take_drop_point();
         let dragging_files = ctx.input(|i| !i.raw.hovered_files.is_empty());
         let incoming = EXTERNAL_DRAG.load(std::sync::atomic::Ordering::Relaxed) || dragging_files;
-        let drop_slot = (incoming || !dropped.is_empty()).then(|| self.slot_at_cursor(ppp0)).flatten();
+        let drop_slot = (incoming || !dropped.is_empty()).then(|| self.slot_at_cursor(ppp0, drop_at)).flatten();
         self.spring_load(ctx, incoming, drop_slot, ppp0);
         if incoming {
             ctx.request_repaint_after(Duration::from_millis(50));
+        }
+        let spot = (!dropped.is_empty()).then(|| self.cursor_x(ppp0, drop_at)).flatten().and_then(|x| {
+            // Beside the icons (on the clock, say): at their end, not on one scrolled out of sight.
+            let (l, r) = self.apps_strip;
+            let x = if l < r { x.clamp(l, r) } else { x };
+            let slots: Vec<(f32, f32)> = self.slots.iter().map(|s| (s.2.min.x, s.2.max.x)).collect();
+            pin_spot(&slots, self.pinned.len(), x)
+        });
+        if let Some(at) = spot {
+            let is_app = |p: &PathBuf| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe") || e.eq_ignore_ascii_case("lnk"));
+            let (new, files): (Vec<PathBuf>, Vec<PathBuf>) = dropped.into_iter().partition(is_app);
+            dropped = files;
+            for p in new.into_iter().rev() {
+                let known = is_pinned(&p.to_string_lossy());
+                self.pin_at(ctx, if known { p } else { own_shortcut(p) }, at);
+            }
         }
         if let (Some(i), false) = (drop_slot, dropped.is_empty()) {
             let (path, hwnds, _) = self.slots[i].clone();
@@ -3164,7 +3259,7 @@ impl eframe::App for Dock {
                         }
                     }
                     if resp.secondary_clicked() {
-                        win_combo(VK_X);
+                        self.popups.toggle("startlinks", self.start_x);
                     }
 
                     // Pinned apps first, then other open apps grouped by exe.
@@ -3213,7 +3308,7 @@ impl eframe::App for Dock {
                         }
                         let fx = Fx {
                             ghost: (self.drag.as_deref() == Some(key.as_str())).then(|| ptr_x - self.drag_off),
-                            attn: hwnds.iter().any(|h| details::flashing(*h)),
+                            attn: hwnds.iter().filter_map(|h| details::flashing(*h)).min(),
                             launch: self.launching.get(&key).map(|t| t.elapsed()).filter(|t| *t < LAUNCH_PULSE),
                             hot: drop_slot == Some(slots.len()),
                             pop: 1.0,
@@ -3308,7 +3403,7 @@ impl eframe::App for Dock {
                         let letter = title.chars().next().unwrap_or('?');
                         let fx = Fx {
                             ghost: (self.drag.as_deref() == Some(key.as_str())).then(|| ptr_x - self.drag_off),
-                            attn: hwnds.iter().any(|h| details::flashing(*h)),
+                            attn: hwnds.iter().filter_map(|h| details::flashing(*h)).min(),
                             launch: None,
                             hot: drop_slot == Some(slots.len()),
                             pop: self.born.get(key).map_or(1.0, |t| pop_in(t.elapsed().as_secs_f32() / POP_S)),
@@ -3772,7 +3867,8 @@ impl eframe::App for Dock {
                 "appmenu" => {
                     let mut act = None;
                     let keep = popup::show(ctx, "appmenu", anchor, dock, Vec2::new(280.0, 520.0), theme, |ui| {
-                        act = self.menu.as_mut().and_then(|m| app_menu(ui, m, &self.windows, theme));
+                        // A long jump list or many windows: scroll, instead of cutting off "Close" and "End task".
+                        popup::scroll(ui, 494.0, |ui| act = self.menu.as_mut().and_then(|m| app_menu(ui, m, &self.windows, theme)));
                     });
                     match act {
                         Some(a) => {
@@ -3839,6 +3935,47 @@ impl eframe::App for Dock {
                         self.startmenu.closed();
                     }
                     keep && stay
+                }
+                // Right click on Start: what Windows' own menu there (Win+X) is used for. That one only
+                // opens on a sent key, which anti-cheats drop.
+                "startlinks" => {
+                    use icons::Icon::*;
+                    let terminal = std::env::var_os("LOCALAPPDATA").is_some_and(|d| Path::new(&d).join(r"Microsoft\WindowsApps\wt.exe").symlink_metadata().is_ok());
+                    let rows: [Option<(icons::Icon, &str, &str)>; 13] = [
+                        Some((File, i18n::l("Yüklü uygulamalar", "Installed apps"), "ms-settings:appsfeatures")),
+                        Some((Usb, i18n::l("Aygıt Yöneticisi", "Device Manager"), "devmgmt.msc")),
+                        Some((Net, i18n::l("Ağ bağlantıları", "Network connections"), "ms-settings:network")),
+                        Some((Clipboard, i18n::l("Disk Yönetimi", "Disk Management"), "diskmgmt.msc")),
+                        None,
+                        Some((ChevronRight, i18n::l("Terminal", "Terminal"), if terminal { "wt.exe" } else { "powershell.exe" })),
+                        Some((TaskView, i18n::l("Görev Yöneticisi", "Task Manager"), "taskmgr.exe")),
+                        Some((Gear, i18n::l("Windows ayarları", "Windows settings"), "ms-settings:")),
+                        Some((Folder, i18n::l("Dosya Gezgini", "File Explorer"), "explorer.exe")),
+                        Some((Search, i18n::l("Çalıştır…", "Run…"), "run")),
+                        None,
+                        Some((Power, i18n::l("Kapat veya oturumu kapat…", "Shut down or sign out…"), "power")),
+                        Some((ChevronDown, i18n::l("Masaüstünü göster", "Show desktop"), "desktop")),
+                    ];
+                    let mut act = None;
+                    let keep = popup::show(ctx, "startlinks", anchor, dock, Vec2::new(290.0, 460.0), theme, |ui| {
+                        for row in rows {
+                            let Some((icon, text, what)) = row else {
+                                ui.separator();
+                                continue;
+                            };
+                            if icons::row(ui, theme, Some(icon), text, None, None).clicked() {
+                                act = Some(what);
+                            }
+                        }
+                    });
+                    match act {
+                        Some("run") => run_dialog(),
+                        Some("desktop") => show_desktop(),
+                        Some("power") => next = Some("power"),
+                        Some(target) => open(target),
+                        None => {}
+                    }
+                    keep && act.is_none()
                 }
                 "power" => {
                     let mut stay = true;
@@ -4102,6 +4239,15 @@ mod tests {
         assert_eq!(move_tile(&order, "search", &["media", "cpu", "clock"], 3), ["media", "usb", "cpu", "clock", "search"]);
         // Dropped where it was: unchanged.
         assert_eq!(move_tile(&order, "media", &["search", "cpu", "clock"], 1), ["search", "media", "usb", "cpu", "clock"]);
+    }
+
+    #[test]
+    fn dropped_apps_are_pinned_beside_the_icons() {
+        let s = [(0.0, 40.0), (44.0, 84.0), (88.0, 128.0)]; // two pins and a running app
+        assert_eq!((pin_spot(&s, 2, 20.0), pin_spot(&s, 2, 110.0)), (None, None)); // on an icon
+        assert_eq!((pin_spot(&s, 2, 2.0), pin_spot(&s, 2, 42.0), pin_spot(&s, 2, 300.0)), (Some(0), Some(1), Some(2)));
+        assert_eq!(pin_spot(&[], 0, 5.0), Some(0));
+        assert!(same_pin(r"C:\Desktop\Steam.lnk", r"C:\Start Menu\steam.LNK") && !same_pin(r"C:\a\x.exe", r"C:\b\x.exe") && !same_pin(r"C:\a\x.lnk", r"C:\a\x.exe"));
     }
 
     #[test]

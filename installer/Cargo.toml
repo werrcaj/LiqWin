@@ -1,6 +1,6 @@
 [package]
 name = "lgw_setup"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 
 # One-file installer: carries the release dock and hook DLL. Build those first (see build.ps1).

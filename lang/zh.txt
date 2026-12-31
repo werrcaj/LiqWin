@@ -176,8 +176,6 @@ No lyrics found for this song	未找到这首歌的歌词
 Could not reach the lyrics server	无法连接歌词服务器
 Looking for lyrics…	正在查找歌词…
 Pinned	已固定
-Unpin from taskbar	从任务栏取消固定
-Pin to taskbar	固定到任务栏
 End task	结束任务
 Close all windows	关闭所有窗口
 Close window	关闭窗口
@@ -654,3 +652,12 @@ Plays for the Windows key too	按 Windows 键时也会播放
 Burst	炸开
 Spin	旋转
 Hop	跳动
+Device Manager	设备管理器
+Network connections	网络连接
+Disk Management	磁盘管理
+Terminal	终端
+Windows settings	Windows 设置
+File Explorer	文件资源管理器
+Run…	运行…
+Shut down or sign out…	关机或注销…
+Open file location	打开文件所在的位置

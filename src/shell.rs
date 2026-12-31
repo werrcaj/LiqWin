@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering};
 use std::sync::Mutex;
 
 use windows::core::{w, Interface, BOOL, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, RECT, WAIT_OBJECT_0, WAIT_TIMEOUT, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, RECT, WAIT_OBJECT_0, WAIT_TIMEOUT, WPARAM};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
 use windows::Win32::System::Com::{CoCreateInstance, IPersistFile, CLSCTX_INPROC_SERVER, STGM_READ};
@@ -268,20 +268,36 @@ fn watch_taskbar() {
     });
 }
 
-/// Windows re-shows the tray when Start opens or Explorer restarts: hide it again.
+/// Windows re-shows the tray when Start opens or Explorer restarts: hide it again. On a worker: these
+/// calls wait for Explorer, and a stuck Explorer must not freeze the dock.
 pub fn enforce_hidden() {
+    static JOB: std::sync::LazyLock<crate::tray::Bg<()>> = std::sync::LazyLock::new(crate::tray::Bg::new);
+    if HIDDEN.load(Ordering::SeqCst) {
+        JOB.run(hide_again);
+    }
+}
+
+fn hide_again() {
+    let original = ORIGINAL.load(Ordering::SeqCst);
     if !HIDDEN.load(Ordering::SeqCst) {
         return;
     }
     // A restarted Explorer can come up after its "TaskbarCreated" reached us, with auto-hide off:
     // it reserves the bottom strip again and the dock floats above it. Put auto-hide back.
     if get_state() & ABS_AUTOHIDE == 0 {
-        set_state(ABS_AUTOHIDE | (ORIGINAL.load(Ordering::SeqCst) & ABS_ALWAYSONTOP));
+        set_state(ABS_AUTOHIDE | (original & ABS_ALWAYSONTOP));
+        // `restore_taskbar` ran meanwhile: undo.
+        if !HIDDEN.load(Ordering::SeqCst) && original != u32::MAX {
+            set_state(original);
+        }
     }
     for h in managed_taskbars() {
         unsafe {
-            if IsWindowVisible(h).as_bool() {
+            if HIDDEN.load(Ordering::SeqCst) && IsWindowVisible(h).as_bool() {
                 let _ = ShowWindow(h, SW_HIDE);
+                if !HIDDEN.load(Ordering::SeqCst) {
+                    let _ = ShowWindow(h, SW_SHOWNA);
+                }
             }
         }
     }
@@ -290,8 +306,10 @@ pub fn enforce_hidden() {
 /// Idempotent; safe from panic hooks and exit paths.
 pub fn restore_taskbar() {
     appbar_remove();
+    // First, so `hide_again` and the taskbar watch do not hide it once more.
+    let hidden = HIDDEN.swap(false, Ordering::SeqCst);
     show_all(SW_SHOWNA);
-    if HIDDEN.swap(false, Ordering::SeqCst) {
+    if hidden {
         arm_login_repair(false);
         let original = ORIGINAL.swap(u32::MAX, Ordering::SeqCst);
         if original != u32::MAX {
@@ -559,19 +577,52 @@ fn dock_hung(pid: u32) -> bool {
     false
 }
 
+/// Where every thread of a frozen dock stands, in `to`: the log alone never told
+/// what it was waiting for. Stays on this PC.
+fn hang_dump(process: HANDLE, pid: u32, to: &Path) -> bool {
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::System::Diagnostics::Debug::{MiniDumpWithThreadInfo, MiniDumpWriteDump};
+    let Ok(f) = std::fs::File::create(to) else { return false };
+    unsafe { MiniDumpWriteDump(process, pid, HANDLE(f.as_raw_handle()), MiniDumpWithThreadInfo, None, None, None) }.is_ok()
+}
+
+/// Where the next freeze is written in `dir`; only the last 3 are kept, this one included.
+fn dump_file(dir: &Path) -> PathBuf {
+    const HEAD: &str = "LiqWin-hang-";
+    let mut old: Vec<PathBuf> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with(HEAD) && n.ends_with(".dmp")))
+        .map(|e| e.path())
+        .collect();
+    old.sort(); // by the time in the name
+    for p in old.iter().rev().skip(2) {
+        let _ = std::fs::remove_file(p);
+    }
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    dir.join(format!("{HEAD}{now}.dmp"))
+}
+
 pub fn run_guardian(pid: u32) {
-    use windows::Win32::System::Threading::{GetExitCodeProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE};
+    use windows::Win32::System::Threading::{GetExitCodeProcess, PROCESS_QUERY_INFORMATION, PROCESS_TERMINATE, PROCESS_VM_READ};
     let started = std::time::Instant::now();
     let mut code = 0u32;
     unsafe {
-        if let Ok(h) = OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE, false, pid) {
+        if let Ok(h) = OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_QUERY_INFORMATION | PROCESS_VM_READ | PROCESS_TERMINATE, false, pid) {
             // Wake every second to look for a frozen window; killed after ~8 s of it.
             let mut frozen = 0;
             let mut waited = WaitForSingleObject(h, 1000);
             while waited == WAIT_TIMEOUT {
                 frozen = if started.elapsed() > std::time::Duration::from_secs(20) && dock_hung(pid) { frozen + 1 } else { 0 };
                 if frozen >= 8 {
-                    crate::life_log("guardian: dock window frozen, killing it");
+                    let raw = h.0 as isize;
+                    let to = dump_file(&std::env::temp_dir());
+                    let name = to.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                    let (done, wait) = std::sync::mpsc::channel();
+                    std::thread::spawn(move || done.send(hang_dump(HANDLE(raw as _), pid, &to)));
+                    let saved = matches!(wait.recv_timeout(std::time::Duration::from_secs(10)), Ok(true));
+                    crate::life_log(&format!("guardian: dock window frozen, killing it ({name}: {saved})"));
                     let _ = TerminateProcess(h, HUNG_EXIT);
                     frozen = 0;
                 }
@@ -768,6 +819,30 @@ pub fn open_windows() -> Vec<OpenWindow> {
     out
 }
 
+/// The window of `hwnds` used last (nearest the front). All minimized: the first one.
+pub fn last_used(hwnds: &[HWND]) -> Option<HWND> {
+    unsafe extern "system" fn each(h: HWND, out: LPARAM) -> windows::core::BOOL {
+        unsafe { (*(out.0 as *mut Vec<HWND>)).push(h) };
+        true.into()
+    }
+    let mut z: Vec<HWND> = Vec::new();
+    unsafe {
+        let _ = EnumWindows(Some(each), LPARAM(&mut z as *mut _ as isize)); // front to back
+    }
+    z.retain(|h| hwnds.contains(h));
+    let state: Vec<(bool, bool)> = z
+        .iter()
+        .map(|h| unsafe { (IsIconic(*h).as_bool(), GetWindowLongPtrW(*h, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST.0 != 0) })
+        .collect();
+    front(&state).map(|i| z[i]).or(hwnds.first().copied())
+}
+
+/// Index of the front-most window of `z` = front-to-back (minimized, always on top). One that is always
+/// on top (a picture-in-picture video) is in front without having been used: only when nothing else is open.
+fn front(z: &[(bool, bool)]) -> Option<usize> {
+    z.iter().position(|w| *w == (false, false)).or_else(|| z.iter().position(|w| !w.0))
+}
+
 /// Target exe of a .lnk (needs COM initialised on this thread).
 pub fn resolve_shortcut(path: &Path) -> Option<String> {
     unsafe {
@@ -945,6 +1020,40 @@ mod tests {
 
     fn r(left: i32, top: i32, right: i32, bottom: i32) -> RECT {
         RECT { left, top, right, bottom }
+    }
+
+    #[test]
+    fn a_frozen_process_leaves_a_dump() {
+        use std::os::windows::io::AsRawHandle;
+        let mut child = std::process::Command::new("ping").args(["-n", "30", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
+        let to = std::env::temp_dir().join(format!("liqwin-test-{}.dmp", child.id()));
+        std::thread::sleep(std::time::Duration::from_millis(500)); // a process still starting cannot be read
+        let ok = hang_dump(HANDLE(child.as_raw_handle()), child.id(), &to);
+        let _ = child.kill();
+        let head = std::fs::read(&to).unwrap_or_default();
+        let _ = std::fs::remove_file(&to);
+        assert!(ok && head.starts_with(b"MDMP"));
+    }
+
+    #[test]
+    fn only_the_last_three_dumps_stay() {
+        let dir = std::env::temp_dir().join(format!("liqwin-dumps-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for n in ["LiqWin-hang-1000000001.dmp", "LiqWin-hang-1000000002.dmp", "LiqWin-hang-1000000003.dmp", "other.dmp"] {
+            std::fs::write(dir.join(n), "x").unwrap();
+        }
+        std::fs::write(dump_file(&dir), "x").unwrap();
+        let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        left.sort();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!((left.len(), left[0].as_str(), left[1].as_str(), left[3].as_str()), (4, "LiqWin-hang-1000000002.dmp", "LiqWin-hang-1000000003.dmp", "other.dmp"));
+    }
+
+    #[test]
+    fn a_click_picks_the_front_window_not_a_floating_video() {
+        assert_eq!(front(&[(false, true), (true, false), (false, false)]), Some(2));
+        assert_eq!(front(&[(true, false), (false, true)]), Some(1));
+        assert_eq!(front(&[(true, false)]), None);
     }
 
     #[test]

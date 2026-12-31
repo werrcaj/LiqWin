@@ -173,8 +173,6 @@ No lyrics found for this song	Текст этой песни не найден
 Could not reach the lyrics server	Сервер текстов недоступен
 Looking for lyrics…	Поиск текста…
 Pinned	Закреплено
-Unpin from taskbar	Открепить от панели задач
-Pin to taskbar	Закрепить на панели задач
 End task	Снять задачу
 Close all windows	Закрыть все окна
 Close window	Закрыть окно
@@ -650,3 +648,12 @@ Plays for the Windows key too	И при нажатии клавиши Windows
 Burst	Взрыв
 Spin	Вращение
 Hop	Прыжок
+Device Manager	Диспетчер устройств
+Network connections	Сетевые подключения
+Disk Management	Управление дисками
+Terminal	Терминал
+Windows settings	Параметры Windows
+File Explorer	Проводник
+Run…	Выполнить…
+Shut down or sign out…	Завершение работы или выход…
+Open file location	Расположение файла

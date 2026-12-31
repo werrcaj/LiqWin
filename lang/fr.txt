@@ -169,8 +169,6 @@ No lyrics found for this song	Aucune parole trouvée pour ce titre
 Could not reach the lyrics server	Serveur de paroles injoignable
 Looking for lyrics…	Recherche des paroles…
 Pinned	Épinglé
-Unpin from taskbar	Détacher de la barre des tâches
-Pin to taskbar	Épingler à la barre des tâches
 End task	Fin de tâche
 Close all windows	Fermer toutes les fenêtres
 Close window	Fermer la fenêtre
@@ -639,3 +637,12 @@ Plays for the Windows key too	Aussi avec la touche Windows
 Burst	Éclat
 Spin	Rotation
 Hop	Saut
+Device Manager	Gestionnaire de périphériques
+Network connections	Connexions réseau
+Disk Management	Gestion des disques
+Terminal	Terminal
+Windows settings	Paramètres Windows
+File Explorer	Explorateur de fichiers
+Run…	Exécuter…
+Shut down or sign out…	Arrêter ou se déconnecter…
+Open file location	Ouvrir l'emplacement du fichier

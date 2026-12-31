@@ -69,9 +69,14 @@ pub fn end() -> End {
 
 fn set_end(e: End) {
     END.store(e as u8, Ordering::SeqCst);
+    tell_dock(e as usize);
+}
+
+/// In the helper: how its menu ended.
+fn tell_dock(how: usize) {
     if let Some((dock, _)) = HELPER.with(|h| h.get()) {
         unsafe {
-            let _ = PostMessageW(Some(HWND(dock as _)), WM_MENU_ENDED, WPARAM(e as usize), LPARAM(0));
+            let _ = PostMessageW(Some(HWND(dock as _)), WM_MENU_ENDED, WPARAM(how), LPARAM(0));
         }
     }
 }
@@ -106,43 +111,61 @@ pub fn window_menu(hwnd: HWND) {
 /// Explorer's context menu of `target` (a path or a shell parsing name such as
 /// `shell:AppsFolder\<AUMID>`), at the cursor.
 pub fn shell_menu(target: String) {
+    shell_menu_with(target, None);
+}
+
+/// A row of the dock's own: its text and what it does (on the menu's thread).
+pub type Extra = (String, Box<dyn FnOnce() + Send>);
+
+/// `shell_menu` with `extra` as the first row.
+pub fn shell_menu_with(target: String, extra: Option<Extra>) {
     run(move |owner, pt| {
-        if !(crate::elevate::elevated() && helper_menu(&target, owner, pt)) {
-            let _ = shell_context_menu(&target, owner, pt);
+        let (label, act) = extra.unzip();
+        let label = label.unwrap_or_default();
+        let helped = if crate::elevate::elevated() { helper_menu(&target, &label, owner, pt) } else { None };
+        let own = helped.unwrap_or_else(|| shell_context_menu(&target, &label, owner, pt).unwrap_or(false));
+        if let Some(act) = act.filter(|_| own) {
+            act();
         }
     });
 }
+
+/// Command id of the dock's own row: after every id the shell may use.
+const OWN_ROW: u32 = 0x8000;
+/// `WM_MENU_ENDED` wParam: the dock's own row was chosen.
+const OWN_PICKED: usize = 3;
 
 /// `WM_MENU_ENDED` (wParam = `End`): the helper's menu closed.
 const WM_MENU_ENDED: u32 = WM_APP + 1;
 
 /// The menu from a process with Explorer's rights, so nothing chosen in it starts as administrator
-/// ("Run as administrator" still asks). Returns when the menu is closed; false: no helper.
-fn helper_menu(target: &str, owner: HWND, pt: POINT) -> bool {
+/// ("Run as administrator" still asks). Returns when the menu is closed: whether the dock's own row
+/// `label` ("" = none) was chosen; None: no helper.
+fn helper_menu(target: &str, label: &str, owner: HWND, pt: POINT) -> Option<bool> {
     use std::os::windows::io::AsRawHandle;
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::System::Threading::INFINITE;
     unsafe {
         let _ = ChangeWindowMessageFilterEx(owner, WM_MENU_ENDED, MSGFLT_ALLOW, None);
         let shift = (GetKeyState(VK_SHIFT.0 as i32) < 0 || shift_down()) as u8;
-        let args = format!("{} {} {} {} {} {shift}", crate::elevate::MENU_FLAG, crate::elevate::hex(target), owner.0 as isize, pt.x, pt.y);
-        let Some(child) = crate::elevate::as_explorer(&args) else { return false };
+        let args = format!("{} {} {} {} {} {shift} {}", crate::elevate::MENU_FLAG, crate::elevate::hex(target), owner.0 as isize, pt.x, pt.y, crate::elevate::hex(label));
+        let Some(child) = crate::elevate::as_explorer(&args) else { return None };
         loop {
             let ended = MsgWaitForMultipleObjects(Some(&[HANDLE(child.as_raw_handle())]), false, INFINITE, QS_ALLINPUT).0 == 0;
             let mut m = MSG::default();
             while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() {
                 if m.message == WM_MENU_ENDED {
                     set_end(match m.wParam.0 {
-                        0 => End::Picked,
+                        0 | OWN_PICKED => End::Picked,
                         1 => End::Stayed,
                         _ => End::Left,
                     });
-                    return true;
+                    return Some(m.wParam.0 == OWN_PICKED);
                 }
                 DispatchMessageW(&m);
             }
             if ended {
-                return true;
+                return Some(false);
             }
         }
     }
@@ -166,7 +189,8 @@ pub fn run_helper(args: &[String]) {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let Some(owner) = owner_window() else { return };
         let _ = SetForegroundWindow(owner);
-        let _ = shell_context_menu(&target, owner, POINT { x: n(2) as i32, y: n(3) as i32 });
+        let label = args.get(5).and_then(|a| crate::elevate::unhex(a)).unwrap_or_default();
+        let _ = shell_context_menu(&target, &label, owner, POINT { x: n(2) as i32, y: n(3) as i32 });
         // A Properties sheet lives in this process: stay while it shows a window.
         let mut idle = 0;
         while idle < 40 {
@@ -305,12 +329,25 @@ fn system_menu(target: HWND, owner: HWND, pt: POINT) {
     }
 }
 
-fn shell_context_menu(target: &str, owner: HWND, pt: POINT) -> Option<()> {
+/// Some(true): the dock's own first row `label` ("" = none) was chosen.
+fn shell_context_menu(target: &str, label: &str, owner: HWND, pt: POINT) -> Option<bool> {
     let (cm, menu) = build_shell_menu(target, owner)?;
     unsafe {
+        if !label.is_empty() {
+            let text = crate::wide(label);
+            let _ = InsertMenuW(menu, 0, MF_BYPOSITION | MF_STRING, OWN_ROW as usize, PCWSTR(text.as_ptr()));
+            let _ = InsertMenuW(menu, 1, MF_BYPOSITION | MF_SEPARATOR, 0, PCWSTR::null());
+        }
         ACTIVE.with(|a| *a.borrow_mut() = (cm.cast().ok(), cm.cast().ok()));
         let cmd = TrackPopupMenuEx(menu, (TPM_RETURNCMD | TPM_RIGHTBUTTON).0, pt.x, pt.y, owner, None).0 as u32;
         ACTIVE.with(|a| *a.borrow_mut() = (None, None));
+        if cmd == OWN_ROW {
+            END.store(End::Picked as u8, Ordering::SeqCst);
+            tell_dock(OWN_PICKED);
+            release(GEN.with(|g| g.get()));
+            let _ = DestroyMenu(menu);
+            return Some(true);
+        }
         set_end(if cmd > 0 {
             End::Picked
         } else if dismissed_here() {
@@ -329,7 +366,7 @@ fn shell_context_menu(target: &str, owner: HWND, pt: POINT) -> Option<()> {
             if crate::elevate::elevated() && String::from_utf16_lossy(&name).trim_end_matches('\0').eq_ignore_ascii_case("open") {
                 let _ = DestroyMenu(menu);
                 crate::open(target);
-                return Some(());
+                return Some(false);
             }
             let info = CMINVOKECOMMANDINFOEX {
                 cbSize: std::mem::size_of::<CMINVOKECOMMANDINFOEX>() as u32,
@@ -347,7 +384,7 @@ fn shell_context_menu(target: &str, owner: HWND, pt: POINT) -> Option<()> {
         }
         let _ = DestroyMenu(menu);
     }
-    Some(())
+    Some(false)
 }
 
 /// Explorer's context menu of `target`, filled (command ids from 1).

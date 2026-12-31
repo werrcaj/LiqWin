@@ -540,6 +540,9 @@ fn audio_sessions() -> Vec<(String, String, bool, ISimpleAudioVolume)> {
 /// Sessions grouped by app: level of the loudest, muted only if all are. System sounds first,
 /// then playing apps, then by name.
 fn app_volumes() -> Vec<AppVol> {
+    if audio_stuck() {
+        return Vec::new();
+    }
     let mut out: Vec<AppVol> = Vec::new();
     for (key, exe, active, vol) in audio_sessions() {
         let (v, m) = unsafe { (vol.GetMasterVolume().unwrap_or(1.0), vol.GetMute().map(|b| b.as_bool()).unwrap_or(false)) };
@@ -625,9 +628,20 @@ impl Speaker {
     }
 }
 
+/// Since when the volume worker waits for the audio service (None: it answered).
+static AUDIO_ASKED: std::sync::Mutex<Option<Instant>> = std::sync::Mutex::new(None);
+
+/// The audio service hangs: whoever calls it now would hang too, so nobody does until it answers.
+fn audio_stuck() -> bool {
+    AUDIO_ASKED.lock().unwrap_or_else(|e| e.into_inner()).is_some_and(|t| t.elapsed() > Duration::from_secs(1))
+}
+
 /// Run `f` on the default speaker's volume; a failure (device removed / invalidated) drops the cache
 /// and retries once with a fresh interface.
 fn with_speaker<R>(f: impl Fn(&IAudioEndpointVolume) -> windows::core::Result<R>) -> Option<R> {
+    if audio_stuck() {
+        return None;
+    }
     for _ in 0..2 {
         let vol = SPEAKER.with(|s| s.borrow_mut().get())?;
         match f(&vol) {
@@ -639,6 +653,9 @@ fn with_speaker<R>(f: impl Fn(&IAudioEndpointVolume) -> windows::core::Result<R>
 }
 
 fn for_app(key: &str, f: impl Fn(&ISimpleAudioVolume)) {
+    if audio_stuck() {
+        return;
+    }
     let sessions = SESSIONS.with(|c| {
         let mut c = c.borrow_mut();
         if stale(c.0, Duration::from_secs(1)) {
@@ -1169,6 +1186,11 @@ pub struct Quick {
     dev_at: Option<Instant>,
     /// Last output-device switch: listings started before it settled are dropped.
     dev_hold: Option<Instant>,
+    /// The volume is polled on a worker, with the time it was asked: a stuck audio service must not
+    /// freeze the dock.
+    vol_job: Bg<(Instant, Option<(f32, bool)>)>,
+    /// Last read here, right after a change: polls asked before it are older.
+    vol_at: Option<Instant>,
 }
 
 /// Connection name and internet state joined by `sep`. A Wi-Fi without internet shows its SSID; a
@@ -1218,6 +1240,8 @@ impl Quick {
             dev_job,
             dev_at: Some(Instant::now()),
             dev_hold: None,
+            vol_job: Bg::new(),
+            vol_at: None,
         }
     }
 
@@ -1262,8 +1286,37 @@ impl Quick {
         } else if let Some(d) = self.dev_job.take() {
             self.devices = d;
         }
+        self.take_vol();
+        if audio_stuck() {
+            crate::details::set_volume_ok(false); // Windows gets the volume keys meanwhile
+        }
+        let was = self.vol;
+        self.vol_job.run(move || {
+            let at = Instant::now();
+            *AUDIO_ASKED.lock().unwrap_or_else(|e| e.into_inner()) = Some(at);
+            let vol = master();
+            *AUDIO_ASKED.lock().unwrap_or_else(|e| e.into_inner()) = None;
+            if vol != was {
+                crate::details::wake();
+            }
+            (at, vol)
+        });
+    }
+
+    /// The volume right now (after changing it).
+    fn read_vol(&mut self) {
         self.vol = master();
-        crate::details::set_volume_ok(self.vol.is_some());
+        self.vol_at = Some(Instant::now());
+    }
+
+    /// The last poll's answer, if it came.
+    fn take_vol(&mut self) {
+        if let Some((asked, vol)) = self.vol_job.take() {
+            if self.vol_at.is_none_or(|t| asked > t) {
+                self.vol = vol;
+            }
+            crate::details::set_volume_ok(self.vol.is_some());
+        }
     }
 
     fn take_status(&mut self) {
@@ -1361,12 +1414,13 @@ impl Quick {
             (0xAE, Some((v, _))) => set_master(v - 0.02),
             _ => {}
         }
-        self.vol = master();
+        self.read_vol();
     }
 
     /// Volume tile: painted speaker, percent and a level bar. Scroll = ±2 %, right click = mute;
     /// the caller opens the "volume" popup on left click.
     pub fn volume_tile(&mut self, ui: &mut egui::Ui, theme: Theme) -> egui::Response {
+        self.take_vol();
         let k = crate::icons::tile_k();
         let (r, resp) = ui.allocate_exact_size(Vec2::new(108.0 * k, crate::icons::tile_h()), Sense::click());
         let fill = if resp.hovered() { theme.card.gamma_multiply(1.8) } else { theme.card };
@@ -1391,12 +1445,12 @@ impl Quick {
             if d != 0.0 {
                 let step = if ui.input(|i| i.modifiers.shift) { 0.10 } else { 0.02 };
                 set_master(level + if d > 0.0 { step } else { -step });
-                self.vol = master();
+                self.read_vol();
             }
         }
         if resp.secondary_clicked() {
             toggle_master_mute();
-            self.vol = master();
+            self.read_vol();
         }
         resp
     }
@@ -1470,7 +1524,7 @@ impl Quick {
         if ui.ctx().dragged_id().is_none() && older_than(self.apps_at, Duration::from_secs(1)) {
             self.apps_at = Some(Instant::now());
             self.apps = app_volumes();
-            self.vol = master();
+            self.read_vol();
         }
     }
 
@@ -1482,11 +1536,11 @@ impl Quick {
         let row = crate::icons::card(ui, theme, |ui| vol_row(ui, theme, "master", Lead::Device(kind), l("Ana ses", "Master"), level, muted, self.vol.is_some()));
         if row.mute {
             toggle_master_mute();
-            self.vol = master();
+            self.read_vol();
         }
         if let Some(v) = row.level {
             set_master(v);
-            self.vol = master();
+            self.read_vol();
         }
 
         if self.apps.is_empty() {
@@ -1693,7 +1747,7 @@ impl Quick {
             paint_speaker(ui.painter(), mr.center(), level, muted, theme.fg);
             if mresp.on_hover_text(l("Sesi kapat / aç", "Mute / unmute")).clicked() {
                 toggle_master_mute();
-                self.vol = master();
+                self.read_vol();
             }
             let cr = Rect::from_min_size(pos2(r.right() - 28.0, r.top() + 2.0), Vec2::splat(28.0));
             let cresp = ui.interact(cr, id.with("dev"), Sense::click());
@@ -1707,7 +1761,7 @@ impl Quick {
             let slider = slider_at(ui, theme, sr, id.with("slider"), &mut v, self.vol.is_some());
             if slider.changed() {
                 set_master(v);
-                self.vol = master();
+                self.read_vol();
             }
             let current = self.devices.iter().find(|d| d.default).map_or(l("Ses çıkışı", "Sound output"), |d| d.name.as_str());
             if cresp.on_hover_text(current).clicked() {

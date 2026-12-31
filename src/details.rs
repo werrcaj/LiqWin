@@ -19,14 +19,15 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, SYSTEMTIME, WPARAM
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
-use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 use crate::i18n::l;
 use crate::popup::{self, Theme};
 
-/// Windows with a pending flash request (until activated).
-static FLASHING: Mutex<Vec<isize>> = Mutex::new(Vec::new());
+/// Windows with a pending flash request (until activated): (window, first and last request of the burst).
+static FLASHING: Mutex<Vec<(isize, Instant, Instant)>> = Mutex::new(Vec::new());
+/// A request this long after the previous one is a new call for attention, not the same blinking.
+const NEW_BURST: std::time::Duration = std::time::Duration::from_secs(10);
 /// A window started flashing: the main loop reveals an auto-hidden dock once.
 static REVEAL: AtomicBool = AtomicBool::new(false);
 /// Pressed Win+digit: (1..=9, with Shift = new instance).
@@ -57,7 +58,7 @@ pub fn start(ctx: &egui::Context) {
     let _ = std::thread::Builder::new().name("details".into()).spawn(thread_main);
 }
 
-fn wake() {
+pub(crate) fn wake() {
     if let Some(c) = CTX.get() {
         c.request_repaint();
     }
@@ -67,13 +68,28 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-pub fn flashing(h: HWND) -> bool {
-    lock(&FLASHING).contains(&(h.0 as isize))
+/// How long the window has been asking for attention.
+pub fn flashing(h: HWND) -> Option<std::time::Duration> {
+    lock(&FLASHING).iter().find(|f| f.0 == h.0 as isize).map(|f| f.1.elapsed())
+}
+
+/// Note a flash request; true when it starts a new burst (a window's own blinking sends one per blink).
+fn flash(list: &mut Vec<(isize, Instant, Instant)>, h: isize, now: Instant) -> bool {
+    let Some(f) = list.iter_mut().find(|f| f.0 == h) else {
+        list.push((h, now, now));
+        return true;
+    };
+    let new = now.saturating_duration_since(f.2) > NEW_BURST;
+    if new {
+        f.1 = now;
+    }
+    f.2 = now;
+    new
 }
 
 /// Forget flashing windows that are gone.
 pub fn prune(alive: &[HWND]) {
-    lock(&FLASHING).retain(|h| alive.iter().any(|a| a.0 as isize == *h));
+    lock(&FLASHING).retain(|f| alive.iter().any(|a| a.0 as isize == f.0));
 }
 
 pub fn take_reveal() -> bool {
@@ -481,12 +497,10 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
         match wp.0 as u32 {
             // HSHELL_FLASH = HSHELL_REDRAW | HSHELL_HIGHBIT
             0x8006 => {
-                let mut f = lock(&FLASHING);
-                if !f.contains(&hw) {
-                    f.push(hw);
+                if flash(&mut lock(&FLASHING), hw, Instant::now()) {
+                    REVEAL.store(true, Ordering::Relaxed);
+                    wake();
                 }
-                REVEAL.store(true, Ordering::Relaxed);
-                wake();
             }
             // HSHELL_GETMINRECT: where a minimising window shrinks to. lParam is a SHELLHOOKINFO
             // { hwnd, rc }; answer with the window's dock button so the animation lands there.
@@ -509,7 +523,7 @@ unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LR
             }
             // HSHELL_WINDOWACTIVATED / HSHELL_RUDEAPPACTIVATED
             4 | 0x8004 => {
-                lock(&FLASHING).retain(|x| *x != hw);
+                lock(&FLASHING).retain(|f| f.0 != hw);
                 wake();
             }
             _ => {}
@@ -713,8 +727,7 @@ fn wide(s: &str) -> Vec<u16> {
 
 /// Start `target` elevated (Ctrl+Shift+click).
 pub fn run_as_admin(target: &str) {
-    let t = wide(target);
-    unsafe { ShellExecuteW(None, w!("runas"), PCWSTR(t.as_ptr()), None, None, SW_SHOWNORMAL) };
+    crate::elevate::open_as_admin(target);
 }
 
 /// Open `files` with the app behind `app` (an exe, or a shortcut that is resolved). False if it has no exe.
@@ -821,6 +834,16 @@ pub fn battery_tip(pct: u8, charging: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_blinking_window_is_one_call_for_attention() {
+        let (t, mut l) = (Instant::now(), Vec::new());
+        let at = |s| t + Duration::from_secs(s);
+        assert!(flash(&mut l, 1, t) && !flash(&mut l, 1, at(1)) && !flash(&mut l, 1, at(9)) && !flash(&mut l, 1, at(18)));
+        assert_eq!(l[0].1, t); // still the first burst
+        assert!(flash(&mut l, 1, at(40)) && flash(&mut l, 2, at(40)));
+        assert_eq!((l[0].1, l.len()), (at(40), 2));
+    }
 
     #[test]
     fn lone_win_only_when_nothing_in_between() {

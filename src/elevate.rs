@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use windows::core::{w, PCWSTR, PWSTR};
-use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::Security::Authorization::{ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1};
 use windows::Win32::Security::{GetTokenInformation, TokenElevation, PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES, TOKEN_ELEVATION, TOKEN_QUERY};
 use windows::Win32::System::Ole::RevokeDragDrop;
@@ -102,16 +102,28 @@ pub fn unhex(s: &str) -> Option<String> {
     String::from_utf8(b?).ok()
 }
 
-fn shell_open(target: &str, args: &str) {
+fn shell_open(verb: PCWSTR, target: &str, args: &str) {
     let (t, a) = (wide(target), wide(args));
-    unsafe { ShellExecuteW(None, w!("open"), PCWSTR(t.as_ptr()), if args.is_empty() { PCWSTR::null() } else { PCWSTR(a.as_ptr()) }, None, SW_SHOWNORMAL) };
+    unsafe { ShellExecuteW(None, verb, PCWSTR(t.as_ptr()), if args.is_empty() { PCWSTR::null() } else { PCWSTR(a.as_ptr()) }, None, SW_SHOWNORMAL) };
 }
 
 /// Opens a file, app, link or `ms-settings:` page with normal rights.
 pub fn open(target: &str, args: &str) {
     // Without Explorer there is nobody to take normal rights from: better opened than not at all.
     if !elevated() || as_explorer(&format!("{OPEN_FLAG} {} {}", hex(target), hex(args))).is_none() {
-        shell_open(target, args);
+        // Not a terminal: it would be an administrator's without saying so.
+        let low = target.to_lowercase();
+        if !(elevated() && (low.ends_with("wt.exe") || low.ends_with("powershell.exe"))) {
+            shell_open(w!("open"), target, args);
+        }
+    }
+}
+
+/// Starts `target` as administrator. From the elevated dock Windows would not ask; the helper has
+/// normal rights, so it does: `target` may be a shortcut any program can change.
+pub fn open_as_admin(target: &str) {
+    if !elevated() || as_explorer(&format!("{OPEN_FLAG} {} {} runas", hex(target), hex("-"))).is_none() {
+        shell_open(w!("runas"), target, "");
     }
 }
 
@@ -121,7 +133,10 @@ pub fn run_open(args: &[String]) {
         let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_APARTMENTTHREADED);
     }
     let get = |i: usize| args.get(i).and_then(|a| unhex(a)).unwrap_or_default();
-    shell_open(&get(0), &get(1));
+    match args.get(2).map(String::as_str) {
+        Some("runas") => shell_open(w!("runas"), &get(0), ""),
+        _ => shell_open(w!("open"), &get(0), &get(1)),
+    }
 }
 
 /// Starts this exe as a child of Explorer: it gets Explorer's (not elevated) token. Its process.
@@ -183,6 +198,12 @@ pub fn create_mutex(name: PCWSTR) -> windows::core::Result<HANDLE> {
 }
 
 static DROPPED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+/// Where the cursor was at that drop (screen px): by the next frame it may be elsewhere.
+static DROPPED_AT: Mutex<Option<POINT>> = Mutex::new(None);
+
+pub fn take_drop_point() -> Option<POINT> {
+    DROPPED_AT.lock().unwrap_or_else(|e| e.into_inner()).take()
+}
 
 /// Files dropped on the elevated dock since the last call.
 pub fn take_dropped() -> Vec<PathBuf> {
@@ -211,6 +232,8 @@ unsafe extern "system" fn drop_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM, _: 
     unsafe {
         if m == WM_DROPFILES {
             let drop = HDROP(wp.0 as _);
+            let mut at = POINT::default();
+            *DROPPED_AT.lock().unwrap_or_else(|e| e.into_inner()) = GetCursorPos(&mut at).is_ok().then_some(at);
             let files = (0..DragQueryFileW(drop, u32::MAX, None)).map(|i| {
                 let mut b = vec![0u16; DragQueryFileW(drop, i, None) as usize + 1];
                 let n = DragQueryFileW(drop, i, Some(&mut b)) as usize;

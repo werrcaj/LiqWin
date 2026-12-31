@@ -63,7 +63,8 @@ pub const TOOL_SECTIONS: [&str; 3] = ["pins", "screentime", "about"];
 pub const DEFAULT_ACCENT: [u8; 3] = [80, 170, 255];
 
 pub fn path() -> PathBuf {
-    if let Some(p) = std::env::var_os("LGW_CONFIG") {
+    // Not the installed (elevated) dock: any program could point it at a file only administrators may write.
+    if let Some(p) = std::env::var_os("LGW_CONFIG").filter(|_| !crate::elevate::protected()) {
         return PathBuf::from(p);
     }
     PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join("LiqWin").join("config.txt")

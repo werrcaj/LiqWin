@@ -1,6 +1,6 @@
 [package]
 name = "liqwin"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 
 [dependencies]
@@ -15,6 +15,7 @@ windows = { version = "0.61", features = [
   "Win32_System_DataExchange",
   "Win32_System_Diagnostics_Debug",
   "Win32_System_IO",
+  "Win32_System_Kernel",
   "Win32_System_Ioctl",
   "Win32_System_Memory",
   "Win32_System_RemoteDesktop",
@@ -89,7 +90,9 @@ egui_kittest = { version = "0.32", features = ["wgpu"] }
 opt-level = 3
 lto = "fat"
 codegen-units = 1
-strip = true
+# Function names for the freeze dumps: they go to the .pdb, not into the exe.
+debug = "line-tables-only"
+strip = false
 
 # Quick builds while working (`cargo build --profile fast`); the package uses `release`.
 [profile.fast]

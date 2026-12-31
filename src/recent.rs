@@ -28,8 +28,10 @@ pub struct Item {
 
 /// Extensions never launched from the dock (they run code); revealed in Explorer instead.
 pub fn runs_code(path: &str) -> bool {
-    const RISKY: [&str; 18] =
-        ["exe", "com", "bat", "cmd", "ps1", "psm1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "msi", "msp", "scr", "lnk", "url", "hta"];
+    const RISKY: [&str; 34] = [
+        "exe", "com", "bat", "cmd", "ps1", "psm1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "msi", "msp", "scr", "lnk", "url", "hta",
+        "jar", "reg", "msc", "pif", "cpl", "appref-ms", "application", "py", "pyw", "pyz", "ws", "wsc", "sct", "chm", "inf", "settingcontent-ms",
+    ];
     Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| RISKY.iter().any(|r| e.eq_ignore_ascii_case(r)))
 }
 

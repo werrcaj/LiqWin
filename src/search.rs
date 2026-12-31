@@ -649,11 +649,22 @@ fn shell_target(item: &Item) -> Option<String> {
 }
 
 /// Right-click on a result: Explorer's own menu (Open, Run as administrator, Properties…; for
-/// shortcuts also Open file location).
+/// shortcuts also Open file location), with "Pin to the dock" for apps and the file's folder on top.
 pub fn context_menu(resp: &egui::Response, item: &Item) {
     if resp.secondary_clicked() {
         if let Some(t) = shell_target(item) {
-            crate::ctxmenu::shell_menu(t);
+            let extra: Option<crate::ctxmenu::Extra> = match item {
+                Item::App { .. } | Item::Store { .. } if !crate::is_pinned(&t) => {
+                    let p = t.clone();
+                    Some((l("Dock'a sabitle", "Pin to the dock").to_string(), Box::new(move || crate::ask_pin(p))))
+                }
+                Item::Path(p) if !p.is_dir => {
+                    let p = p.path.clone();
+                    Some((l("Dosya konumunu aç", "Open file location").to_string(), Box::new(move || crate::recent::reveal(&p))))
+                }
+                _ => None,
+            };
+            crate::ctxmenu::shell_menu_with(t, extra);
         }
     }
 }
@@ -941,7 +952,7 @@ impl Search {
         match item.clone() {
             Item::Calc { value, .. } => crate::clipboard::copy_text(value),
             Item::Path(p) if p.is_dir => crate::open(&p.path),
-            Item::Path(p) => crate::recent::reveal(&p.path),
+            Item::Path(p) => crate::recent::open_item(&p.path, false),
             Item::App { name, path } => {
                 bump_usage(&mut self.usage, &name);
                 crate::open(&path.to_string_lossy())

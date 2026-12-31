@@ -19,7 +19,7 @@
 
 <table>
 <tr><td nowrap>🫧 <b>Liquid glass</b></td><td>Bends and blurs the desktop behind it, live. Transparency, blur, refraction, tint and shape can all be set.</td></tr>
-<tr><td nowrap>🚀 <b>Apps</b></td><td>Pinned and open apps, window previews, jump lists, drag to reorder, per-app volume with the wheel.</td></tr>
+<tr><td nowrap>🚀 <b>Apps</b></td><td>Pinned and open apps, window previews (minimized windows too), jump lists, drag to pin and reorder, per-app volume with the wheel.</td></tr>
 <tr><td nowrap>🔎 <b>Own Start menu</b></td><td>Search for apps, settings and files. The button takes your colour or photo.</td></tr>
 <tr><td nowrap>⌨️ <b>Windows key</b></td><td>Choose what it does alone: Start, Windows' own Start, show the desktop, Task View, open an app, or nothing.</td></tr>
 <tr><td nowrap>🧩 <b>Tiles</b></td><td>CPU, memory, GPU, battery, volume, network, notifications, clock, calendar, timer, weather, clipboard history, recent files, screen time, USB eject and more.</td></tr>
@@ -77,7 +77,7 @@ To remove it, use Settings > Apps > Installed apps.
 - Windows 11, 64-bit. This is where it is developed and tested.
 - Windows 10 version 2004 or later may work, but it has not been tested. Expect differences: Windows 10 has no system-drawn rounded corners or acrylic for such windows, and the list of background apps relies partly on Windows 11.
 - Windows 7 and 8 are not supported: the dock needs DirectX 12 and Windows 10 features.
-- Some anti-cheats block key presses made by programs while their game runs (seen with Counter-Strike 2 and FACEIT). A right click on the dock's Start button and switching virtual desktops from the dock then do nothing until the game is closed, and less common Windows key shortcuts need the key held for half a second first.
+- Some anti-cheats block key presses made by programs while their game runs (seen with Counter-Strike 2 and FACEIT). Switching virtual desktops from the dock then does nothing until the game is closed, and less common Windows key shortcuts need the key held for half a second first.
 
 ## Resource use
 

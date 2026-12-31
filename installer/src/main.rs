@@ -249,7 +249,16 @@ fn uninstall(dir: &Path) -> io::Result<()> {
     stop_dock();
     run(system("schtasks.exe"), &["/Delete", "/TN", "LiqWin", "/F"]);
     run(system("reg.exe"), &["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "LiqWin", "/f"]);
+    run(system("reg.exe"), &["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", "/v", "LiqWin", "/f"]);
+    run(system("reg.exe"), &["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce", "/v", "LiqWinRepair", "/f"]);
     run(system("reg.exe"), &["delete", UNINSTALL_KEY, "/f"]);
+    // The log and the freeze dumps.
+    for f in std::fs::read_dir(std::env::temp_dir()).into_iter().flatten().flatten() {
+        let name = f.file_name().to_string_lossy().into_owned();
+        if name == "LiqWin.log" || (name.starts_with("LiqWin-hang-") && name.ends_with(".dmp")) {
+            let _ = std::fs::remove_file(f.path());
+        }
+    }
     let _ = std::fs::remove_file(start_menu_link()?);
     if let Some(desktop) = desktop() {
         let _ = std::fs::remove_file(desktop.join("LiqWin Settings.lnk"));

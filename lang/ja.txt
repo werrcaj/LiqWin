@@ -174,8 +174,6 @@ No lyrics found for this song	この曲の歌詞が見つかりません
 Could not reach the lyrics server	歌詞サーバーに接続できません
 Looking for lyrics…	歌詞を検索中…
 Pinned	ピン留め済み
-Unpin from taskbar	タスク バーからピン留めを外す
-Pin to taskbar	タスク バーにピン留めする
 End task	タスクの終了
 Close all windows	すべてのウィンドウを閉じる
 Close window	ウィンドウを閉じる
@@ -650,3 +648,12 @@ Plays for the Windows key too	Windows キーでも再生されます
 Burst	はじける
 Spin	回転
 Hop	ジャンプ
+Device Manager	デバイス マネージャー
+Network connections	ネットワーク接続
+Disk Management	ディスクの管理
+Terminal	ターミナル
+Windows settings	Windows の設定
+File Explorer	エクスプローラー
+Run…	ファイル名を指定して実行…
+Shut down or sign out…	シャットダウンまたはサインアウト…
+Open file location	ファイルの場所を開く

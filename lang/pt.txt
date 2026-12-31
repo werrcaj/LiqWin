@@ -169,8 +169,6 @@ No lyrics found for this song	Nenhuma letra encontrada para esta música
 Could not reach the lyrics server	Não foi possível acessar o servidor de letras
 Looking for lyrics…	Procurando a letra…
 Pinned	Fixado
-Unpin from taskbar	Desafixar da barra de tarefas
-Pin to taskbar	Fixar na barra de tarefas
 End task	Finalizar tarefa
 Close all windows	Fechar todas as janelas
 Close window	Fechar janela
@@ -631,3 +629,12 @@ Plays for the Windows key too	Também com a tecla Windows
 Burst	Explosão
 Spin	Giro
 Hop	Salto
+Device Manager	Gerenciador de Dispositivos
+Network connections	Conexões de rede
+Disk Management	Gerenciamento de Disco
+Terminal	Terminal
+Windows settings	Configurações do Windows
+File Explorer	Explorador de Arquivos
+Run…	Executar…
+Shut down or sign out…	Desligar ou sair…
+Open file location	Abrir local do arquivo

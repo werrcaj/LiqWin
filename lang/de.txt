@@ -158,8 +158,6 @@ No lyrics found for this song	Kein Songtext zu diesem Titel gefunden
 Could not reach the lyrics server	Songtext-Server nicht erreichbar
 Looking for lyrics…	Songtext wird gesucht…
 Pinned	Angeheftet
-Unpin from taskbar	Von Taskleiste lösen
-Pin to taskbar	An Taskleiste anheften
 End task	Task beenden
 Close all windows	Alle Fenster schließen
 Close window	Fenster schließen
@@ -618,3 +616,12 @@ Plays for the Windows key too	Auch bei der Windows-Taste
 Burst	Explosion
 Spin	Drehen
 Hop	Hüpfen
+Device Manager	Geräte-Manager
+Network connections	Netzwerkverbindungen
+Disk Management	Datenträgerverwaltung
+Terminal	Terminal
+Windows settings	Windows-Einstellungen
+File Explorer	Datei-Explorer
+Run…	Ausführen…
+Shut down or sign out…	Herunterfahren oder abmelden…
+Open file location	Dateipfad öffnen

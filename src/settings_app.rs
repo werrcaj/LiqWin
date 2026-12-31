@@ -1259,7 +1259,9 @@ fn section(cfg: &mut Config, p: &mut Page, ui: &mut egui::Ui, sec: &str, x: &mut
                     });
                     ui.add_space(10.0);
                     ui.label(RichText::new(t("about.credit")).size(12.5).color(th.fg.gamma_multiply(0.7)));
-                    ui.hyperlink_to("github.com/Ayoub-Yone/WinGlass", "https://github.com/Ayoub-Yone/WinGlass");
+                    if ui.link("github.com/Ayoub-Yone/WinGlass").clicked() {
+                        crate::open("https://github.com/Ayoub-Yone/WinGlass"); // the browser with normal rights
+                    }
                 });
             }
             p.row(ui, l("Ayarlar dosyası", "Settings file"), &config::path().display().to_string(), 300.0, |ui| {

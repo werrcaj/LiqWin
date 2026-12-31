@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use eframe::egui::{self, pos2, Align2, Color32, FontId, Rect, Sense, Stroke, TextureHandle, Vec2};
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Dwm::{
-    DwmGetWindowAttribute, DwmRegisterThumbnail, DwmUnregisterThumbnail, DwmUpdateThumbnailProperties,
+    DwmGetWindowAttribute, DwmQueryThumbnailSourceSize, DwmRegisterThumbnail, DwmUnregisterThumbnail, DwmUpdateThumbnailProperties,
     DWMWA_EXTENDED_FRAME_BOUNDS, DWM_THUMBNAIL_PROPERTIES, DWM_TNP_OPACITY, DWM_TNP_RECTDESTINATION, DWM_TNP_RECTSOURCE,
     DWM_TNP_SOURCECLIENTAREAONLY, DWM_TNP_VISIBLE,
 };
@@ -147,7 +147,7 @@ impl Previews {
         let mut live = Vec::new();
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::splat(GAP);
-            for &h in &self.hwnds {
+            for h in self.hwnds.clone() {
                 let title = windows.iter().find(|w| w.hwnd == h).map_or("", |w| w.title.as_str());
                 let (r, card) = ui.allocate_exact_size(CARD, Sense::click());
                 let card = card.on_hover_text(title);
@@ -173,8 +173,7 @@ impl Previews {
                     p.line_segment([c + Vec2::new(-s, s), c + Vec2::new(s, -s)], stroke);
                 }
                 let body = Rect::from_min_max(pos2(r.min.x + 8.0, r.min.y + HEAD + 6.0), r.max - Vec2::splat(8.0));
-                if unsafe { IsIconic(h).as_bool() } {
-                    // Minimized windows have no live picture.
+                if unsafe { IsIconic(h).as_bool() } && self.kept_picture(h).is_none() {
                     if let Some(t) = &self.icon {
                         p.image(t.id(), Rect::from_center_size(body.center() - Vec2::new(0.0, 10.0), Vec2::splat(32.0)), uv, Color32::WHITE);
                     }
@@ -184,7 +183,7 @@ impl Previews {
                     let px = |v: f32| (v * ppp).round() as i32;
                     live.push((h, RECT { left: px(body.min.x), top: px(body.min.y), right: px(body.max.x), bottom: px(body.max.y) }));
                 }
-                if x.clicked() {
+                if x.clicked() || card.middle_clicked() || x.middle_clicked() {
                     act = Some(Action::Close(h));
                 } else if card.clicked() {
                     act = Some(Action::Focus(h));
@@ -196,6 +195,26 @@ impl Previews {
             self.hwnds.retain(|w| *w != h);
         }
         act
+    }
+
+    /// Size of the last picture DWM kept of a minimized window; None when it has none (only a title bar).
+    fn kept_picture(&mut self, h: HWND) -> Option<(i32, i32)> {
+        let t = self.thumb(h)?;
+        let s = unsafe { DwmQueryThumbnailSourceSize(t) }.ok()?;
+        (s.cx > 0 && s.cy >= 60).then_some((s.cx, s.cy))
+    }
+
+    /// The window's thumbnail on the popup, registered on first use.
+    fn thumb(&mut self, h: HWND) -> Option<isize> {
+        if self.dest == 0 {
+            return None;
+        }
+        if let Some((_, t)) = self.thumbs.iter().find(|(src, _)| *src == h.0 as isize) {
+            return Some(*t);
+        }
+        let t = unsafe { DwmRegisterThumbnail(HWND(self.dest as _), h) }.ok()?;
+        self.thumbs.push((h.0 as isize, t));
+        Some(t)
     }
 
     /// Show exactly the thumbnails in `live` (source window, box in popup px).
@@ -213,16 +232,9 @@ impl Previews {
             return;
         }
         for &(h, boxed) in live {
-            let thumb = match self.thumbs.iter().find(|(src, _)| *src == h.0 as isize) {
-                Some((_, t)) => *t,
-                None => match unsafe { DwmRegisterThumbnail(HWND(self.dest as _), h) } {
-                    Ok(t) => {
-                        self.thumbs.push((h.0 as isize, t));
-                        t
-                    }
-                    Err(_) => continue,
-                },
-            };
+            let Some(thumb) = self.thumb(h) else { continue };
+            // Minimized: the kept picture is the whole frame already, and shown a little dimmed.
+            let iconic = unsafe { IsIconic(h).as_bool() };
             // Crop the invisible resize borders of Windows 10/11 frames.
             let (mut outer, mut frame) = (RECT::default(), RECT::default());
             unsafe {
@@ -233,12 +245,17 @@ impl Previews {
                     frame = outer;
                 }
             }
-            let src = RECT { left: frame.left - outer.left, top: frame.top - outer.top, right: frame.right - outer.left, bottom: frame.bottom - outer.top };
+            let src = if iconic {
+                let Some((w, h)) = self.kept_picture(h) else { continue };
+                RECT { left: 0, top: 0, right: w, bottom: h }
+            } else {
+                RECT { left: frame.left - outer.left, top: frame.top - outer.top, right: frame.right - outer.left, bottom: frame.bottom - outer.top }
+            };
             let props = DWM_THUMBNAIL_PROPERTIES {
                 dwFlags: DWM_TNP_RECTDESTINATION | DWM_TNP_RECTSOURCE | DWM_TNP_VISIBLE | DWM_TNP_OPACITY | DWM_TNP_SOURCECLIENTAREAONLY,
                 rcDestination: fit_in(boxed, src.right - src.left, src.bottom - src.top),
                 rcSource: src,
-                opacity: 255,
+                opacity: if iconic { 190 } else { 255 },
                 fVisible: true.into(),
                 fSourceClientAreaOnly: false.into(),
             };
