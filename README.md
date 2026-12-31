@@ -21,7 +21,7 @@
 <table>
 <tr><td nowrap>🫧 <b>Liquid glass</b></td><td>Bends and blurs the desktop behind it, live. Transparency, blur, refraction, tint and shape can all be set.</td></tr>
 <tr><td nowrap>🚀 <b>Apps</b></td><td>Pinned and open apps, window previews (minimized windows too), jump lists, drag to pin and reorder, per-app volume with the wheel.</td></tr>
-<tr><td nowrap>🔎 <b>Own Start menu</b></td><td>Search for apps, settings and files. The button takes your colour or photo.</td></tr>
+<tr><td nowrap>🔎 <b>Own Start menu</b></td><td>Search for apps, settings and files. A right click on the button opens system tools. The button takes your colour or photo.</td></tr>
 <tr><td nowrap>⌨️ <b>Windows key</b></td><td>Choose what it does alone: Start, Windows' own Start, show the desktop, Task View, open an app, or nothing.</td></tr>
 <tr><td nowrap>🧩 <b>Tiles</b></td><td>CPU, memory, GPU, battery, volume, network, notifications, clock, calendar, timer, weather, clipboard history, recent files, screen time, USB eject and more.</td></tr>
 <tr><td nowrap>🎵 <b>Music</b></td><td>Cover, controls and lyrics that follow the song.</td></tr>
@@ -43,15 +43,15 @@
 
 <p align="center"><img src="docs/dock.gif" width="880" alt="The dock with the pointer passing over it: a cat video, Start, apps, music, CPU, memory, GPU, volume, tray, network, notifications and clock"></p>
 
-<p align="center"><img src="docs/start.gif" width="640" alt="The Start button bursts, spins in another colour and hops as a photo"><br><sub>The Start button: its own picture, any colour or a photo, with a click animation to choose.</sub></p>
+<p align="center"><img src="docs/start.webp" width="640" alt="The Start button bursts, spins in another colour and hops as a photo"><br><sub>The Start button: its own picture, any colour or a photo, with a click animation to choose.</sub></p>
 
 | Minimize and restore | Drag a window |
 | --- | --- |
-| <img src="docs/minimize.gif" width="400" alt="A window pours into its dock icon and comes back"> | <img src="docs/drag.webp" width="400" alt="A dragged window ripples like cloth"> |
+| <img src="docs/minimize.webp" width="400" alt="A window pours into its dock icon and comes back"> | <img src="docs/drag.webp" width="400" alt="A dragged window ripples like cloth"> |
 
 | Music and lyrics | Notifications |
 | --- | --- |
-| <img src="docs/music.webp" width="440" alt="Lyrics fill up while the song plays"> | <img src="docs/notifications.gif" width="300" alt="Notifications come in and are cleared"> |
+| <img src="docs/music.webp" width="440" alt="Lyrics fill up while the song plays"> | <img src="docs/notifications.webp" width="300" alt="Notifications come in and are cleared"> |
 
 ### Settings
 
@@ -75,7 +75,7 @@ The file is not signed, so Windows SmartScreen may warn about it.
 
 The dock opens with ready-made settings, hides the Windows taskbar and starts when you sign in. All of it can be changed in **LiqWin Settings** (a shortcut is on the desktop). The taskbar comes back when the dock closes.
 
-To remove it, use Settings > Apps > Installed apps.
+To update, run the newer `LiqWin-Setup.exe`; your settings are kept. To remove it, use Settings > Apps > Installed apps.
 
 <br clear="both">
 
@@ -91,7 +91,7 @@ To remove it, use Settings > Apps > Installed apps.
 | | CPU | GPU | Memory | Video memory |
 | --- | --- | --- | --- | --- |
 | **At rest**, video in the dock playing | 0.1 % | 0.3 % | 137 MB | 127 MB |
-| **Busiest**, redrawing 240 times a second | 1 % | 2.3 % | 136 MB | |
+| **Busiest**, redrawing 240 times a second | 1 % | 2.3 % | 136 MB | – |
 
 Share of the whole processor and graphics card, measured on Windows 11 with an 8-core desktop processor, a mid-range graphics card and a 2560 × 1440, 240 Hz screen. A slower PC shows higher numbers. While a fullscreen game is in front, the dock pauses its glass, meters and music effects. It takes about 60 MB on disk.
 
@@ -102,7 +102,9 @@ There is no account, telemetry or automatic update. Settings and usage counts st
 | Feature | Sent | To |
 | --- | --- | --- |
 | Lyrics (while the player is open; can be switched off) | song title and artist | lrclib.net, music.163.com |
-| Weather (only with a city typed in) | that city's name | open-meteo.com |
+| Weather (only with a city typed in) | that city's name, then its coordinates | open-meteo.com |
+
+A web search or an address typed in the search box opens in your browser, the search with Bing.
 
 ## Build
 
