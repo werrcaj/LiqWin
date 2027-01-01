@@ -57,7 +57,7 @@ const CACHE: usize = 4;
 /// else focus — animated into / out of `icon` (screen px) when given, plain `shell::activate` otherwise.
 pub fn activate(hwnd: HWND, was_foreground: bool, icon: Option<RECT>) {
     let iconic = unsafe { IsIconic(hwnd).as_bool() };
-    let Some(icon) = icon.filter(|_| (iconic || was_foreground) && !elevated(hwnd)) else {
+    let Some(icon) = icon.filter(|_| (iconic || was_foreground) && !elevated(hwnd) && !crate::minanim::untouched(hwnd)) else {
         return shell::activate(hwnd, was_foreground);
     };
     if iconic {

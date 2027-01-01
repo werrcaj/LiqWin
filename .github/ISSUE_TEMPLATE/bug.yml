@@ -32,7 +32,7 @@ body:
     attributes:
       label: LiqWin version / LiqWin sürümü
       description: LiqWin Settings > About / LiqWin Settings > Hakkında
-      placeholder: 0.1.2
+      placeholder: 0.1.3
     validations:
       required: true
   - type: input

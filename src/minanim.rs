@@ -23,6 +23,21 @@ static STYLE: AtomicUsize = AtomicUsize::new(0);
 /// Duration, ms.
 static MS: AtomicU32 = AtomicU32::new(320);
 
+/// Window classes the dock never animates or restyles: Windows' own animations stay.
+/// Their content is drawn by the GPU into child windows, and those stay blank once the top window
+/// is layered (even after the style is taken away again). To add an app, add its class here.
+const UNTOUCHED: &[&str] = &[
+    "UnityContainerWndClass", // Unity Editor: the main window and its floating panels
+];
+
+/// Whether `h` is one of the `UNTOUCHED` windows.
+pub fn untouched(h: HWND) -> bool {
+    let mut b = [0u16; 128];
+    let n = unsafe { GetClassNameW(h, &mut b) }.max(0) as usize;
+    let class = String::from_utf16_lossy(&b[..n]);
+    UNTOUCHED.iter().any(|c| c.eq_ignore_ascii_case(&class))
+}
+
 /// Follow the config (called whenever it is applied).
 pub fn configure(style: usize, ms: f32, drag: usize) {
     STYLE.store(style, Ordering::Relaxed);
@@ -109,6 +124,9 @@ unsafe extern "system" fn on_minimize(_: HWINEVENTHOOK, event: u32, hwnd: HWND, 
     // Restores are the dock's (`genie`, on a click): Windows has already shown the window by
     // MINIMIZEEND, so one here would play the window twice.
     if event == EVENT_SYSTEM_MINIMIZEEND || DOCK_ANIM.lock().unwrap_or_else(|e| e.into_inner()).is_some_and(|(h, at)| h == hwnd.0 as isize && at.elapsed().as_millis() < 600) {
+        return;
+    }
+    if untouched(hwnd) {
         return;
     }
     let Some(target) = crate::details::min_rect_of(hwnd) else { return };
@@ -269,6 +287,10 @@ static HIDDEN: std::sync::Mutex<Option<std::collections::HashMap<isize, Saved>>>
 
 impl Hidden {
     fn new(h: HWND) -> Option<Hidden> {
+        // The callers skip these already: the last guard for the next caller.
+        if untouched(h) {
+            return None;
+        }
         let mut g = HIDDEN.lock().unwrap_or_else(|e| e.into_inner());
         let map = g.get_or_insert_with(Default::default);
         if let Some(e) = map.get_mut(&(h.0 as isize)) {
@@ -377,7 +399,7 @@ unsafe extern "system" fn on_drag(_: HWINEVENTHOOK, event: u32, hwnd: HWND, id_o
         return;
     }
     let style = DRAG_STYLE.load(Ordering::Relaxed);
-    if style >= 3 || !ENABLED.load(Ordering::Relaxed) || unsafe { GetAncestor(hwnd, GA_ROOT) } != hwnd {
+    if style >= 3 || !ENABLED.load(Ordering::Relaxed) || unsafe { GetAncestor(hwnd, GA_ROOT) } != hwnd || untouched(hwnd) {
         return;
     }
     // One at a time.
@@ -699,6 +721,24 @@ mod drag_tests {
     use super::*;
 
     #[test]
+    fn untouched_windows_never_become_layered() {
+        unsafe {
+            let layered = |h: HWND| GetWindowLongPtrW(h, GWL_EXSTYLE) & WS_EX_LAYERED.0 as isize != 0;
+            let class = w!("UnityContainerWndClass");
+            let wc = WNDCLASSW { lpfnWndProc: Some(overlay_proc), lpszClassName: class, ..Default::default() };
+            RegisterClassW(&wc);
+            let unity = CreateWindowExW(WINDOW_EX_STYLE(0), class, w!(""), WS_POPUP, 0, 0, 10, 10, None, None, None, None).unwrap();
+            let other = CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!(""), WS_POPUP, 0, 0, 10, 10, None, None, None, None).unwrap();
+            assert!(untouched(unity) && !untouched(other));
+            assert!(Hidden::new(unity).is_none() && !layered(unity));
+            // Every other app is still hidden behind its animation.
+            assert!(Hidden::new(other).is_some() && layered(other));
+            let _ = DestroyWindow(unity);
+            let _ = DestroyWindow(other);
+        }
+    }
+
+    #[test]
     fn a_panicking_animation_shows_its_window_again() {
         unsafe {
             let h = CreateWindowExW(WS_EX_LAYERED, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 10, 10, None, None, None, None).unwrap();
@@ -806,7 +846,7 @@ fn on_show(h: HWND) {
         return;
     }
     unsafe {
-        if GetAncestor(h, GA_ROOT) != h || !other_process(h) || IsIconic(h).as_bool() {
+        if GetAncestor(h, GA_ROOT) != h || !other_process(h) || IsIconic(h).as_bool() || untouched(h) {
             return;
         }
         let st = GetWindowLongPtrW(h, GWL_STYLE);
@@ -944,7 +984,7 @@ fn on_press(pt: POINT) {
     use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
     unsafe {
         let h = GetAncestor(WindowFromPoint(pt), GA_ROOT);
-        if h.is_invalid() || !other_process(h) {
+        if h.is_invalid() || !other_process(h) || untouched(h) {
             return;
         }
         let mut hit = 0usize;
@@ -1152,7 +1192,7 @@ unsafe extern "system" fn on_moved(_: HWINEVENTHOOK, _: u32, hwnd: HWND, id_obje
         e.0 = big;
         drop(g);
         let mstyle = MAX_STYLE.load(Ordering::Relaxed);
-        if big == was_big || mstyle >= 2 || !ENABLED.load(Ordering::Relaxed) || DRAGGING.load(Ordering::Relaxed) == key {
+        if big == was_big || mstyle >= 2 || !ENABLED.load(Ordering::Relaxed) || DRAGGING.load(Ordering::Relaxed) == key || untouched(hwnd) {
             return;
         }
         if MORPHING.compare_exchange(0, key, Ordering::Relaxed, Ordering::Relaxed).is_err() {
